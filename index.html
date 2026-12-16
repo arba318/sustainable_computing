@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fb">
+  <title>Sustainable and Efficient Utilization of Computing Resources</title>
+  <style>
+    :root{--ink:#172638;--navy:#173b70;--blue:#2e5f9a;--teal:#2a8c9d;--gold:#d8a441;--muted:#5e7085;--line:#dce5ef;--paper:#fff;--bg:#f4f7fb;--soft:#eaf1f8}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(135deg,#f5f8fc 0%,#edf3f9 55%,#f8fafc 100%);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow:hidden}
+    .shell{width:100%;height:100dvh;min-height:560px;margin:0;padding:0}
+    h1{font-size:clamp(2rem,3.4vw,3.45rem);line-height:1.08;letter-spacing:-.04em;color:var(--navy);margin:0 0 12px}
+    .eyebrow{display:block;color:var(--teal);font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
+    .byline{display:grid;gap:2px;margin:12px 0 0;color:var(--navy);font-size:.95rem}
+    .byline span{color:var(--muted);font-size:.88rem}
+    .front-header{position:relative;text-align:left;margin-bottom:18px}
+    .references{text-align:left;margin:18px 0 0;padding-top:15px;border-top:1px solid var(--line)}
+    .references h2{font-size:.82rem;line-height:1.3;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin:0 0 10px}
+    .reference-list{margin:0;padding-left:24px;display:grid;grid-template-columns:1fr 1fr;column-gap:30px;row-gap:8px;color:var(--muted)}
+    .reference-list li{padding-left:4px}
+    .reference-list a{color:var(--navy);font-weight:700;text-decoration-thickness:1px;text-underline-offset:3px}
+    .reference-list p{margin:2px 0 0;font-size:.84rem;line-height:1.4;color:var(--muted)}
+    .reference-list small{display:block;color:#748398;font-size:.74rem}
+    .layout{height:100%;display:grid;grid-template-columns:minmax(255px,20vw) minmax(0,1fr);gap:0;align-items:stretch}
+    .sidebar{height:100%;padding:clamp(20px,2.2vw,42px);background:rgba(255,255,255,.88);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:25px;overflow-y:auto}
+    .side-brand strong{display:block;color:var(--navy);font-size:1.35rem;line-height:1.2}
+    .side-brand .eyebrow{margin-bottom:5px}
+    .stage{min-width:0;min-height:0;padding:clamp(20px,2.6vw,50px);display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden}
+    .front-header h1{max-width:1050px}
+    nav{display:grid;align-content:start;gap:12px}
+    .menu{width:100%;text-align:left;padding:16px 17px;background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:14px;color:var(--ink);cursor:pointer;transition:.18s ease;font:inherit}
+    .menu:hover{transform:translateY(-1px);border-color:#a8bfd7;background:#fff}
+    .menu small{display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;opacity:.72;margin-bottom:3px;font-weight:800}
+    .menu strong{display:block;line-height:1.3;font-size:.97rem}
+    .article{width:100%;height:100%;min-height:0;max-width:1800px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(24px,3.2vw,62px);box-shadow:0 18px 55px #173b700c;position:relative;overflow-y:auto;overflow-x:hidden}
+    .menu-group{display:grid;gap:0}
+    .menu-parent[aria-expanded="true"]{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 9px 22px #173b7020}
+    .intro-menu[aria-selected="true"],.workflow-menu[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 9px 22px #173b7020}
+    .submenu{display:grid;gap:5px;margin:5px 0 12px 11px;padding:7px 0 7px 10px;border-left:2px solid #b9d4e2}
+    .submenu[hidden]{display:none}
+    .submenu-item{width:100%;text-align:left;padding:9px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#42566e;font:600 .84rem/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;cursor:pointer}
+    .submenu-item:hover,.submenu-item:focus-visible{background:#edf5f9;color:var(--navy);outline:none}
+    .submenu-item[aria-selected="true"]{background:#e6f1f6;color:var(--navy);border-color:#c8dce8}
+    .discussion-section[hidden]{display:none}
+    .discussion-section h3{position:relative;color:var(--navy);font-size:clamp(1.25rem,2.4vw,1.8rem);line-height:1.2;margin:0 0 12px}
+    .discussion-section .rule{margin-bottom:25px}
+    .discussion-section .takeaway{margin-top:20px}
+    .intro-menu strong{font-size:.9rem}
+    .container-toggle[aria-expanded="true"]{background:#e6f0f7;border-color:#b7cfdf;color:var(--navy)}
+    .collection-content{display:grid;gap:11px}
+    .collection-content[hidden]{display:none}
+    .glossary-menu{margin:0 0 2px 11px;padding:12px 14px;background:#f1f6f9;border-color:#d6e4ec;color:var(--navy);font-weight:800}
+    .workflow-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:25px}
+    .workflow-card{padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:#f9fbfd}
+    .workflow-card>span{color:var(--teal);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+    .workflow-card h3{color:var(--navy);font-size:1.12rem;line-height:1.3;margin:6px 0 10px}
+    .workflow-card ol{margin:0;padding-left:21px;color:#40566e;font-size:.9rem;line-height:1.55}
+    .workflow-card li{padding:2px 0 2px 3px}
+    .glossary-groups{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:23px}
+    .glossary-group{padding:17px 20px;border:1px solid var(--line);border-radius:13px;background:#fbfcfe}
+    .glossary-group h3{color:var(--navy);font-size:1rem;margin:0 0 9px}
+    .glossary-group dl{margin:0;display:grid;gap:8px}
+    .glossary-group dl>div{padding-bottom:7px;border-bottom:1px solid #edf1f5}
+    .glossary-group dl>div:last-child{border-bottom:0;padding-bottom:0}
+    .glossary-group dt{font-weight:800;color:#24496f;font-size:.88rem}
+    .glossary-group dd{margin:2px 0 0;color:#50647a;font-size:.83rem;line-height:1.48}
+    .formula-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+    .formula-card{padding:17px 19px;border:1px solid var(--line);border-radius:13px;background:#fbfcfe;min-width:0}
+    .formula-card h4{margin:0 0 9px;color:var(--navy);font-size:.98rem}
+    .formula-card pre{overflow-x:auto;margin:0 0 10px;padding:12px 14px;border-radius:8px;background:#edf3f8;color:#173b70;font:600 .84rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    .formula-card p{margin:0;color:#4b6077;font-size:.86rem;line-height:1.55}
+    .matrix-term{font:inherit;font-weight:750;color:var(--navy);background:transparent;border:0;border-bottom:1px dotted var(--teal);padding:0 1px;cursor:pointer}
+    .matrix-term:hover,.matrix-term:focus-visible{color:#087886;background:#e9f6f6;outline:none}
+    .matrix-definition{display:inline;color:#415970;font-size:.92em}
+    .matrix-definition[hidden]{display:none}
+    .matrix-definition:before{content:" ("}
+    .matrix-definition:after{content:")"}
+    .expanded-toggle{display:inline-block;margin-top:12px;padding:7px 10px;border:1px dashed #8fb6c8;border-radius:7px;background:#f7fbfd;color:#175078;font:700 .84rem/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;cursor:pointer}
+    .expanded-toggle:hover,.expanded-toggle:focus-visible{background:#e9f4f8;outline:2px solid #b9d6e2}
+    .expanded-discussion{position:relative;margin-top:12px;padding:14px 16px;border-left:3px solid var(--teal);border-radius:0 9px 9px 0;background:#f5f9fb;color:#40566e}
+    .expanded-discussion[hidden]{display:none}
+    .expanded-discussion:before{content:"[";position:absolute;left:5px;top:3px;color:var(--teal);font-weight:800}
+    .expanded-discussion:after{content:"]";position:absolute;right:7px;bottom:2px;color:var(--teal);font-weight:800}
+    .expanded-discussion p{margin:4px 0 12px;font-size:.9rem;line-height:1.55}
+    .expanded-discussion pre{overflow-x:auto;margin:8px 0 12px;padding:12px 14px;border-radius:8px;background:#eaf1f7;color:#173b70;font:600 .84rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    .worked-example{position:relative;margin:14px 0;padding:14px 16px;border:1px solid #dbe7ef;border-radius:10px;background:#f4f8fb}
+    .worked-example strong{color:var(--navy);font-size:.86rem}
+    .worked-example pre{margin:9px 0;padding:10px 12px;border-radius:7px;background:#eaf1f7;color:#173b70;font:600 .88rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
+    .worked-example p{margin:0;color:#4b6077;font-size:.84rem;line-height:1.5}
+    .formula-card code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#173b70}
+    .appendix-intro,.glossary-intro,.workflow-intro{max-width:1050px}
+    .appendix-menu[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 9px 22px #173b7020}
+    .appendix-paper{position:relative;margin-top:31px;padding-top:24px;border-top:1px solid var(--line)}
+    .appendix-paper h3{position:relative;color:var(--navy);font-size:clamp(1.3rem,2.4vw,1.8rem);margin:0 0 12px}
+    .article:before{content:"";position:absolute;right:-65px;top:-75px;width:220px;height:220px;border:1px solid #e5edf6;border-radius:42px;transform:rotate(32deg);pointer-events:none}
+    .article[hidden]{display:none}
+    .paper-label{position:relative;color:var(--teal);font-weight:800;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;margin:0 0 10px}
+    h2{position:relative;color:var(--navy);font-size:clamp(1.6rem,3.5vw,2.2rem);line-height:1.17;letter-spacing:-.025em;margin:0 0 10px;max-width:780px}
+    .authors{color:var(--muted);font-size:.92rem;margin:0 0 28px}
+    .rule{height:2px;background:linear-gradient(90deg,var(--blue),var(--teal),transparent);margin:0 0 27px}
+    .summary{position:relative;font-family:Georgia,"Times New Roman",serif;font-size:1.17rem;line-height:1.8;max-width:1100px;margin:0}
+    .term-wrap{display:inline;position:relative}
+    .term{font:inherit;font-weight:700;color:var(--navy);background:transparent;border:0;border-bottom:1px dotted var(--teal);padding:0 1px;cursor:pointer;line-height:inherit}
+    .term:hover,.term:focus-visible{color:#087886;background:#e9f6f6;outline:2px solid transparent;border-radius:3px}
+    .term:after{content:"＋";font:700 .54em/1 Arial,sans-serif;vertical-align:super;color:var(--teal);margin-left:2px}
+    .definition{display:block;margin:8px 0 12px;padding:10px 14px;background:#f3f8fb;border-left:3px solid var(--teal);border-radius:0 8px 8px 0;color:#334a60;font: .91rem/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;box-shadow:0 4px 12px #1726380c}
+    .definition[hidden]{display:none}
+    .definition:before{content:"[";color:var(--teal);font-weight:800;margin-right:4px}
+    .definition:after{content:"]";color:var(--teal);font-weight:800;margin-left:4px}
+    .definition .term{font:inherit;font-weight:750}
+    .definition .term:after{content:"＋"}
+    .takeaway{position:relative;margin-top:30px;padding:16px 18px;border-radius:12px;background:#f3f7fb;border:1px solid #e0e9f2;color:#314b68}
+    .takeaway strong{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--blue);margin-bottom:4px}
+    .source{position:relative;margin-top:25px;color:var(--muted);font-size:.85rem}
+    .source a{color:var(--blue);font-weight:700;text-decoration-thickness:1px;text-underline-offset:3px}
+    .comparison-list{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 8px}
+    .comparison-list article{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:13px 16px;background:#fff}
+    .comparison-list article:nth-child(2){border-left-color:var(--teal)}.comparison-list article:nth-child(3){border-left-color:var(--gold)}.comparison-list article:nth-child(4){border-left-color:#6f84a1}
+    .comparison-list b{color:var(--navy);font-size:.9rem}.comparison-list p{margin:5px 0 0;font-size:.9rem;line-height:1.55;color:#42566e}
+    .summary-note{margin-top:20px!important;font-size:1.04rem!important}
+    footer{display:none}
+    @media(max-width:760px){body{overflow:auto}.shell{height:auto;min-height:100dvh}.layout{height:auto;min-height:100dvh;grid-template-columns:1fr;grid-template-rows:auto minmax(65dvh,1fr)}.sidebar{height:auto;max-height:none;padding:18px 16px;gap:14px;border-right:0;border-bottom:1px solid var(--line)}nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.menu{padding:12px}.menu strong{font-size:.84rem}.stage{min-height:65dvh;padding:14px}.article{height:auto;min-height:65dvh;max-height:none;padding:24px 21px}.summary{font-size:1.08rem;line-height:1.85}.reference-list{grid-template-columns:1fr}}
+    @media(max-width:760px){.workflow-grid,.glossary-groups,.formula-grid{grid-template-columns:1fr}}
+    @media(max-width:600px){.comparison-list{grid-template-columns:1fr}}
+    @media(max-width:390px){nav{grid-template-columns:1fr}.menu strong{font-size:.92rem}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="side-brand"><span class="eyebrow">PAPER DISCUSSION</span><strong>Contents</strong></div>
+      <nav role="tablist" aria-label="Paper discussion sections">
+        <button class="menu intro-menu" id="tab-compare" role="tab" aria-selected="true" aria-controls="paper-compare">
+          <small>Introduction</small><strong>Sustainable and Efficient Utilization of Computing Resources</strong>
+        </button>
+
+        <button class="menu container-toggle" id="tab-papers" aria-expanded="true" aria-controls="papers-content">
+          <small>PAPERS</small><strong>Paper 1–4</strong>
+        </button>
+        <div class="collection-content" id="papers-content">
+          <button class="submenu-item glossary-menu" id="tab-glossary" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-glossary">Glossary</button>
+        <div class="menu-group" data-paper-group="pic">
+          <button class="menu menu-parent" id="tab-pic" aria-expanded="false" aria-controls="submenu-pic">
+            <small>Paper 1</small><strong>PolymorPIC: Embedding Polymorphic Processing-in-Cache in RISC-V based Processor for Full-stack Efficient AI Inference</strong>
+          </button>
+          <div class="submenu" id="submenu-pic" hidden>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-pic" data-topic="pic-1-1">1.1 Brief Summary &amp; Contribution</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-pic" data-topic="pic-1-2">1.2 Motivation</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-pic" data-topic="pic-1-3">1.3 Literature</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-pic" data-topic="pic-1-4">1.4 Methods</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-pic" data-topic="pic-1-5">1.5 Results and Discussion</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-pic" data-topic="pic-1-6">1.6 Conclusion</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-pic" data-topic="pic-1-7">1.7 Recommendation</button>
+          </div>
+        </div>
+        <div class="menu-group" data-paper-group="conduit">
+          <button class="menu menu-parent" id="tab-conduit" aria-expanded="false" aria-controls="submenu-conduit">
+            <small>Paper 2</small><strong>Conduit: Programmer-Transparent Near-Data Processing Using Multiple Compute-Capable Resources in Solid State Drives</strong>
+          </button>
+          <div class="submenu" id="submenu-conduit" hidden>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-conduit" data-topic="conduit-2-1">2.1 Brief Summary &amp; Contribution</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-conduit" data-topic="conduit-2-2">2.2 Motivation</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-conduit" data-topic="conduit-2-3">2.3 Literature</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-conduit" data-topic="conduit-2-4">2.4 Methods</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-conduit" data-topic="conduit-2-5">2.5 Results and Discussion</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-conduit" data-topic="conduit-2-6">2.6 Conclusion</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-conduit" data-topic="conduit-2-7">2.7 Recommendation</button>
+          </div>
+        </div>
+        <div class="menu-group" data-paper-group="cache">
+          <button class="menu menu-parent" id="tab-cache" aria-expanded="false" aria-controls="submenu-cache">
+            <small>Paper 3</small><strong>Cache Your Prompt When It’s Green: Carbon-Aware Caching for Large Language Model Serving</strong>
+          </button>
+          <div class="submenu" id="submenu-cache" hidden>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-cache" data-topic="cache-3-1">3.1 Brief Summary &amp; Contribution</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-cache" data-topic="cache-3-2">3.2 Motivation</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-cache" data-topic="cache-3-3">3.3 Literature</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-cache" data-topic="cache-3-4">3.4 Methods</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-cache" data-topic="cache-3-5">3.5 Results and Discussion</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-cache" data-topic="cache-3-6">3.6 Conclusion</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-cache" data-topic="cache-3-7">3.7 Recommendation</button>
+          </div>
+        </div>
+        <div class="menu-group" data-paper-group="carbon">
+          <button class="menu menu-parent" id="tab-carbon" aria-expanded="false" aria-controls="submenu-carbon">
+            <small>Paper 4</small><strong>Dissecting the Carbon–SLO Tension in Geo-Distributed LLM Serving</strong>
+          </button>
+          <div class="submenu" id="submenu-carbon" hidden>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-carbon" data-topic="carbon-4-1">4.1 Brief Summary &amp; Contribution</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-carbon" data-topic="carbon-4-2">4.2 Motivation</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-carbon" data-topic="carbon-4-3">4.3 Literature</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-carbon" data-topic="carbon-4-4">4.4 Methods</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-carbon" data-topic="carbon-4-5">4.5 Results and Discussion</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-carbon" data-topic="carbon-4-6">4.6 Conclusion</button>
+            <button class="submenu-item" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-carbon" data-topic="carbon-4-7">4.7 Recommendation</button>
+          </div>
+        </div>
+        </div>
+        <button class="menu appendix-menu" id="tab-appendix" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-appendix">
+          <small>Reference material</small><strong>Appendix</strong>
+        </button>
+        <button class="menu workflow-menu" id="tab-workflow" role="tab" aria-selected="false" tabindex="-1" aria-controls="paper-workflow">
+          <small>Overview</small><strong>Workflow Summary</strong>
+        </button>
+      </nav>
+      </aside>
+      <div class="stage">
+      <section class="article" id="paper-compare" role="tabpanel" aria-labelledby="tab-compare">
+        <div class="front-header">
+          <span class="eyebrow">PAPER DISCUSSION</span>
+          <h1>Sustainable and Efficient Utilization of Computing Resources</h1>
+          <p class="byline"><strong>Ms. Apple Rose B. Alce</strong><span>PhD Student · RCITI · Academia Sinica · Taipei, Taiwan</span></p>
+          <section class="references" aria-labelledby="references-heading">
+            <h2 id="references-heading">List of Papers</h2>
+            <ol class="reference-list">
+              <li><a href="https://doi.org/10.1145/3725843.3756066" target="_blank" rel="noreferrer">PolymorPIC: Embedding Polymorphic Processing-in-Cache in RISC-V based Processor for Full-stack Efficient AI Inference</a><p>Cheng Zou, Ziling Wei, Jun Yan Lee, Chen Nie, Kang You, and Zhezhi He</p><small>MICRO, 2025</small></li>
+              <li><a href="https://arxiv.org/abs/2601.17633" target="_blank" rel="noreferrer">Conduit: Programmer-Transparent Near-Data Processing Using Multiple Compute-Capable Resources in Solid State Drives</a><p>Rakesh Nadig, Vamanan Arulchelvan, Mayank Kabra, Harshita Gupta, Rahul Bera, Nika Mansouri Ghiasi, Nanditha Rao, Qingcai Jiang, Andreas Kosmas Kakolyris, Yu Liang, Mohammad Sadrosadati, and Onur Mutlu</p><small>HPCA, 2026</small></li>
+              <li><a href="https://arxiv.org/abs/2505.23970" target="_blank" rel="noreferrer">Cache Your Prompt When It’s Green: Carbon-Aware Caching for Large Language Model Serving</a><p>Yuyang Tian, Desen Sun, Yi Ding, and Sihang Liu</p><small>ACM SIGMETRICS, 2026</small></li>
+              <li><a href="https://arxiv.org/abs/2610.14571" target="_blank" rel="noreferrer">Dissecting the Carbon–SLO Tension in Geo-Distributed LLM Serving</a><p>Burak Topcu, Musa Cim, Zuhal Ozturk, and Mahmut Taylan Kandemir</p><small>arXiv preprint, 2026</small></li>
+            </ol>
+          </section>
+        </div>
+        <div class="rule"></div>
+        <p class="paper-label">Introduction</p>
+        <p class="summary">As AI workloads grow, <span class="term-wrap"><button class="term" data-key="inference" aria-expanded="false">inference</button><span class="definition" hidden></span></span> systems must use compute, memory, storage, and electricity efficiently while meeting performance constraints. Carbon–SLO routes LLM requests across data centers, balancing grid <span class="term-wrap"><button class="term" data-key="ci" aria-expanded="false">carbon intensity</button><span class="definition" hidden></span></span> against <span class="term-wrap"><button class="term" data-key="ttft" aria-expanded="false">TTFT</button><span class="definition" hidden></span></span>/<span class="term-wrap"><button class="term" data-key="tpot" aria-expanded="false">TPOT</button><span class="definition" hidden></span></span> <span class="term-wrap"><button class="term" data-key="slo" aria-expanded="false">SLOs</button><span class="definition" hidden></span></span>. GreenCache adjusts SSD context-cache capacity as request demand and carbon intensity change, balancing avoided prompt computation with storage’s embodied carbon. PolymorPIC repurposes processor-cache SRAM for neural-network matrix operations. Conduit selects among compute resources inside an SSD for each instruction. The first two papers evaluate carbon alongside latency targets; the latter two focus on hardware performance, energy, or area.</p>
+      </section>
+
+      <section class="article" id="paper-glossary" role="tabpanel" aria-labelledby="tab-glossary" hidden>
+        <p class="paper-label">Papers 1–4 · Glossary</p>
+        <h2>Glossary</h2>
+        <p class="summary glossary-intro">Core terms used across the four papers, grouped by the system layer where they matter.</p>
+        <div class="glossary-groups">
+          <section class="glossary-group"><h3>LLM serving and carbon</h3><dl>
+            <div><dt>Carbon intensity (CI)</dt><dd>Greenhouse-gas emissions associated with each unit of electricity, commonly expressed as gCO₂/kWh.</dd></div>
+            <div><dt>Operational carbon</dt><dd>Emissions from electricity consumed while a system runs.</dd></div>
+            <div><dt>Embodied carbon</dt><dd>Emissions associated with manufacturing computing equipment.</dd></div>
+            <div><dt>Power usage effectiveness (PUE)</dt><dd>Facility energy divided by IT equipment energy; it accounts for overhead such as cooling and lighting.</dd></div>
+            <div><dt>Service-level objective (SLO)</dt><dd>A measurable service target. In these papers it can constrain response latency or the share of requests meeting latency targets.</dd></div>
+            <div><dt>TTFT</dt><dd>Time to first token: elapsed time from request arrival until the first generated token.</dd></div>
+            <div><dt>TPOT</dt><dd>Time per output token: average time to generate each subsequent output token.</dd></div>
+            <div><dt>Output sequence length (OSL)</dt><dd>The number of tokens the request is expected to generate; the Carbon–SLO latency model combines it with TPOT.</dd></div>
+            <div><dt>Continuous batching</dt><dd>An inference engine admits new requests as running requests finish, changing queueing and the latency of active requests.</dd></div>
+            <div><dt>Geo-distributed serving</dt><dd>LLM inference served from data centers in multiple geographic regions, allowing requests to be routed among sites.</dd></div>
+            <div><dt>Facility MILP</dt><dd>A facility-level mixed-integer linear program that jointly assigns request batches while accounting for shared site energy and capacity.</dd></div>
+          </dl></section>
+          <section class="glossary-group"><h3>Prompt and context caching</h3><dl>
+            <div><dt>Prefill</dt><dd>The LLM phase that processes an input prompt before autoregressive answer generation.</dd></div>
+            <div><dt>KV cache</dt><dd>Stored attention keys and values from earlier tokens, reused to avoid recomputing prompt context.</dd></div>
+            <div><dt>Context cache</dt><dd>A cache that retains reusable prompt-context computation for later requests with matching context.</dd></div>
+            <div><dt>Request rate</dt><dd>The number of requests arriving during a unit of time; GreenCache predicts how it changes.</dd></div>
+            <div><dt>Integer linear program (ILP)</dt><dd>An optimization formulation with integer-valued decision variables, used to choose cache capacity or request placement under constraints.</dd></div>
+            <div><dt>Least Carbon Savings (LCS)</dt><dd>GreenCache’s cache replacement score, prioritizing entries by hit tokens and frequency while accounting for size and age.</dd></div>
+          </dl></section>
+          <section class="glossary-group"><h3>Processor-cache computing</h3><dl>
+            <div><dt>Last-level cache (LLC)</dt><dd>The last on-chip cache level before main memory; PolymorPIC repurposes selected LLC ways for computation.</dd></div>
+            <div><dt>SRAM</dt><dd>Static random-access memory, a fast on-chip memory commonly used to build processor caches.</dd></div>
+            <div><dt>Processing-in-cache (PIC)</dt><dd>Using cache memory as a compute resource instead of only storing data for the processor.</dd></div>
+            <div><dt>Bit-serial computation</dt><dd>A method that processes arithmetic bit planes in sequence using simple, reusable compute elements.</dd></div>
+            <div><dt>Homogeneous memory array (HMA)</dt><dd>PolymorPIC’s reconfigurable cache-array structure, designed to support both ordinary cache operation and processing-in-cache.</dd></div>
+            <div><dt>TOPS/W</dt><dd>Tera operations per second per watt, an energy-efficiency measure used to compare neural-network computation.</dd></div>
+            <div><dt>Cache coherence</dt><dd>Rules and hardware that keep cached data consistent when processors or other agents access it.</dd></div>
+            <div><dt>RISC-V</dt><dd>An open instruction-set architecture used by the processor system in PolymorPIC.</dd></div>
+          </dl></section>
+          <section class="glossary-group"><h3>SSD near-data processing</h3><dl>
+            <div><dt>Near-data processing (NDP)</dt><dd>Executing computation close to where data resides to reduce transfers to the host processor.</dd></div>
+            <div><dt>In-storage processing (ISP)</dt><dd>Computation on general-purpose cores embedded in an SSD controller.</dd></div>
+            <div><dt>Processing using SSD DRAM (PuD-SSD)</dt><dd>Using the SSD’s internal DRAM for computation near stored data.</dd></div>
+            <div><dt>In-flash processing (IFP)</dt><dd>Computation performed within NAND flash resources using flash-specific operations.</dd></div>
+            <div><dt>Data movement</dt><dd>Moving operands among the host, SSD controller, SSD DRAM, and flash; it incurs time and energy.</dd></div>
+            <div><dt>Event-driven SSD simulator</dt><dd>A software model that estimates SSD execution, resource contention, latency, and energy without a fabricated prototype.</dd></div>
+          </dl></section>
+        </div>
+      </section>
+
+      <section class="article" id="paper-appendix" role="tabpanel" aria-labelledby="tab-appendix" hidden>
+        <p class="paper-label">Papers 1–4 · Appendix</p>
+        <h2>Formulations and Dissections</h2>
+        <p class="summary appendix-intro">The appendix gathers each paper’s central equations, decision rules, and performance measures in one place. Each formula is followed by a plain-language explanation of its variables and role.</p>
+<section class="appendix-paper" id="appendix-pic">
+          <p class="paper-label">Paper 1 · PolymorPIC</p>
+          <h3>Core Formulations and Dissections</h3>
+          <div class="rule"></div>
+          <p class="summary appendix-intro">The equations below collect the paper’s central cost, performance, or optimization formulations and unpack their variables. Explanatory restatements are identified as reading aids where they are not a single equation printed verbatim in the paper.</p>
+          <div class="formula-grid"><div class="formula-card"><h4>Core operation: matrix multiplication</h4><pre><code>Y = W × X</code></pre><p><b>What the symbols mean:</b> <code>W</code> is a <button class="matrix-term" aria-expanded="false" aria-controls="matrix-def-weight">weight matrix</button><span class="matrix-definition" id="matrix-def-weight" hidden>a rectangular table of learned multipliers; each row belongs to one output neuron, and each column corresponds to an input feature</span>. <code>X</code> is an <button class="matrix-term" aria-expanded="false" aria-controls="matrix-def-activation">input activation matrix</button><span class="matrix-definition" id="matrix-def-activation" hidden>the current numeric feature values entering this layer, often produced by the previous layer</span>. <code>Y</code> is the <button class="matrix-term" aria-expanded="false" aria-controls="matrix-def-result">result matrix</button><span class="matrix-definition" id="matrix-def-result" hidden>the weighted sums produced by the layer and passed onward</span>.</p><p>Imagine a list of items being mixed: each item has a value, and its multiplier says how strongly it contributes to each output. Multiply each value by its multiplier, then add those contributions to get the output.</p><button class="expanded-toggle" type="button" aria-expanded="false" aria-controls="polymorpic-expanded">[Open expanded discussion]</button><div class="expanded-discussion" id="polymorpic-expanded" hidden><p><strong>Two inputs, two output neurons:</strong> let the input features be 4 and 2. Each row of <code>W</code> gives one output neuron’s multipliers:</p><pre><code>W = [ 2  1 ]    X = [ 4 ]
+    [ 1  3 ]        [ 2 ]
+
+Y = W × X = [ 2×4 + 1×2 ] = [ 10 ]
+                 [ 1×4 + 3×2 ]   [ 10 ]</code></pre><p>The first output is 10 because feature A contributes <code>2×4 = 8</code> and feature B contributes <code>1×2 = 2</code>. The second output is also 10, from <code>1×4 + 3×2</code>. Here “weight” means a learned multiplier, not the physical weight of an item.</p><p><strong>Where PolymorPIC fits:</strong> PolymorPIC is a hardware architecture integrated into a RISC-V processor, with software interfaces for using its processing-in-cache capability. Selected last-level-cache SRAM ways temporarily perform the matrix work. A bit-serial engine handles binary bit planes over successive steps and accumulates partial results. The neural-network math stays the same; PolymorPIC changes where and how the processor carries it out.</p></div></div><div class="formula-card"><h4>Bit-serial decomposition (reading aid)</h4><pre><code>x = Σᵢ 2ⁱ xᵢ       w = Σⱼ 2ʲ wⱼ
+xw = Σᵢ Σⱼ 2⁽ⁱ⁺ʲ⁾ (xᵢ wⱼ)</code></pre><p><b>Dissection:</b> <code>xᵢ</code> and <code>wⱼ</code> are individual bit planes. The hardware computes simple bit-plane products and accumulates them with positional weights. This is a compact explanation of bit-serial arithmetic, not a separately proposed scheduling objective.</p></div><div class="formula-card"><h4>Reported efficiency measures</h4><pre><code>Energy efficiency = throughput (TOPS) / power (W)
+Area efficiency   = throughput (TOPS) / silicon area (mm²)</code></pre><p>The paper reports 11.5% area overhead for its stated BOOM configuration and compares energy and area efficiency against CPU and Gemmini baselines. These ratios explain the reported metrics; the exact evaluation configuration is described in the paper.</p></div></div>
+        </section><section class="appendix-paper" id="appendix-conduit">
+          <p class="paper-label">Paper 2 · Conduit</p>
+          <h3>Core Formulations and Dissections</h3>
+          <div class="rule"></div>
+          <p class="summary appendix-intro">The equations below collect the paper’s central cost, performance, or optimization formulations and unpack their variables. Explanatory restatements are identified as reading aids where they are not a single equation printed verbatim in the paper.</p>
+          <div class="formula-grid"><div class="formula-card"><h4>Runtime resource choice</h4><pre><code>r* = arg minᵣ Cost(i, r)
+r ∈ {ISP, PuD-SSD, IFP}</code></pre><p><b>Dissection:</b> for instruction <code>i</code>, Conduit chooses the supported SSD resource <code>r</code> with the lowest estimated offloading cost.</p></div><div class="formula-card"><h4>Cost components used in the decision</h4><pre><code>Cost(i, r) considers:
+  operation support and compute latency
+  operand location and data-movement latency
+  data-dependence delay
+  resource-queueing delay</code></pre><p>These are the paper’s six runtime features when operation type, operand location, data-dependence delay, resource-queueing delay, data-movement latency, and computation latency are counted separately. The display above groups them to show how they affect a decision; it is not a replacement for the paper’s implementation details.</p></div><div class="formula-card"><h4>Compile-time to runtime path</h4><pre><code>application loops → vectorized SIMD instructions + metadata
+                 → runtime cost estimates → selected SSD resource</code></pre><p>The vector width is aligned with flash-page layout; runtime selection accounts for the SSD’s heterogeneous resources and their current state.</p></div></div>
+        </section><section class="appendix-paper" id="appendix-cache">
+          <p class="paper-label">Paper 3 · GreenCache</p>
+          <h3>Core Formulations and Dissections</h3>
+          <div class="rule"></div>
+          <p class="summary appendix-intro">The equations below collect the paper’s central cost, performance, or optimization formulations and unpack their variables. Explanatory restatements are identified as reading aids where they are not a single equation printed verbatim in the paper.</p>
+          <div class="formula-grid"><div class="formula-card"><h4>Total carbon accounting (paper Eq. 5)</h4><pre><code>Ctotal = E × CI + (T / LTSSD) × (Ce,Cache + Ce,Others)</code></pre><p><b>Dissection:</b> <code>E × CI</code> is operational carbon from consumed energy and grid carbon intensity. The second term allocates embodied hardware carbon over the SSD lifetime; <code>T</code> is the service interval and <code>LTSSD</code> is the assumed SSD lifetime.</p></div><div class="formula-card"><h4>Allocated-cache embodied carbon (paper Eq. 4)</h4><pre><code>Ce,Cache = Salloc × (T / LTSSD) × Ce,SSD(unit)</code></pre><p><code>Salloc</code> is SSD capacity assigned to the service. Increasing cache capacity can save repeated computation but increases the allocated storage footprint.</p></div><div class="formula-card"><h4>Cache-size optimization (paper Eq. 6)</h4><pre><code>minimize Σᵢ [operational carbonᵢ
+           + cache embodied carbonᵢ
+           + other embodied carbonᵢ]
+subject to: Σᵢ zTTFT,i ≥ ρN
+            Σᵢ zTPOT,i ≥ ρN
+            zTTFT,i, zTPOT,i ∈ {0,1}</code></pre><p><b>Dissection:</b> the decision variable is cache capacity over time. The binary <code>z</code> variables mark whether a request meets each latency target; <code>ρ</code> is the required fraction of requests, set to 0.9 in the paper. Capacity candidates are discrete and resized at the controller’s interval.</p></div><div class="formula-card"><h4>Least Carbon Savings replacement score (paper Eq. 7)</h4><pre><code>Score = (#HitTokens × #Hits) / (Size × Age)</code></pre><p>The score favors entries with greater repeated-token benefit and frequent reuse while discounting large entries and older access. The cache manager evicts entries with the lowest score when capacity shrinks.</p></div></div>
+        </section><section class="appendix-paper" id="appendix-carbon">
+          <p class="paper-label">Paper 4 · Carbon–SLO</p>
+          <h3>Core Formulations and Dissections</h3>
+          <div class="rule"></div>
+          <p class="summary appendix-intro">The equations below collect the paper’s central cost, performance, or optimization formulations and unpack their variables. Explanatory restatements are identified as reading aids where they are not a single equation printed verbatim in the paper.</p>
+          <div class="formula-grid"><div class="formula-card"><h4>Operational-carbon accounting</h4><pre><code>PDC[k] = PIT[k] × PUE
+Etot[k] = PDC[k] × Δt
+Coperational = Σₖ Etot[k] × CI[k]</code></pre><p><b>Dissection:</b> IT power is scaled by facility overhead through PUE; multiplying by interval duration gives energy, and multiplying by grid carbon intensity gives emissions for that interval.</p></div><div class="formula-card"><h4>Inference latency models</h4><pre><code>tpre = ttok(N) + b₀ + b₁B + b₂Σᵢ nᵢ²
+tdec = a₀ + a₁B + a₂B²
+aj = αj + βjℓ,   ℓ = K / B</code></pre><p><b>Dissection:</b> <code>N</code> is total prompt tokens, <code>B</code> is batch size, <code>nᵢ</code> are prompt lengths, and <code>ℓ</code> is mean cached-token length per request. The coefficients are calibrated per model, parallelism setup, and GPU configuration.</p></div><div class="formula-card"><h4>Request latency and greedy scheduler score (paper Eq. 1)</h4><pre><code>Lat(r,d) = TTFT(r,d) + OSL(r) × TPOT(r,d)
+Score(r,d) = α · Lat(r,d)/maxLat
+           + (1−α) · CI(d)/maxCI</code></pre><p><b>Dissection:</b> <code>OSL</code> is output-sequence length. Only SLO-feasible data centers are scored. <code>α=1</code> prioritizes latency; <code>α=0</code> prioritizes carbon intensity. The scheduler picks the feasible site with the lowest normalized score.</p></div><div class="formula-card"><h4>Batch assignment ILP (paper Eq. 2)</h4><pre><code>minimize   Σᵣ Σd cr,d xr,d
+subject to Σd xr,d = 1       for each request r
+           Σᵣ xr,d ≤ Hd       for each data center d
+           xr,d ∈ {0,1}
+cr,d = PUEd × Er,d × CId</code></pre><p><b>Dissection:</b> <code>x</code> assigns each request to one feasible data center; <code>H</code> is remaining batch capacity; <code>c</code> estimates carbon cost from facility energy, request energy, and grid intensity. The iterative and facility variants update load coupling or account for shared facility energy.</p></div></div>
+        </section>      </section>
+
+      <section class="article" id="paper-workflow" role="tabpanel" aria-labelledby="tab-workflow" hidden>
+        <p class="paper-label">Four papers · One slide</p>
+        <h2>Workflow Summary</h2>
+        <p class="summary workflow-intro">Each paper observes a different system state, makes a placement or resource decision, and evaluates the resulting performance or carbon impact.</p>
+        <div class="workflow-grid">
+          <article class="workflow-card"><span>Paper 1 · PolymorPIC</span><h3>Use processor cache as a compute unit</h3><ol><li>Identify neural-network matrix work.</li><li>Switch selected cache ways from cache mode to PIC mode.</li><li>Run bit-serial operations while managing coherence and processor access.</li><li>Measure inference energy efficiency and area overhead.</li></ol></article>
+          <article class="workflow-card"><span>Paper 2 · Conduit</span><h3>Choose an SSD resource per instruction</h3><ol><li>Compile and vectorize eligible application loops; attach metadata.</li><li>Inspect operand location, operation, dependencies, and resource queues.</li><li>Estimate compute and data-transfer costs.</li><li>Dispatch to controller cores, SSD DRAM, or NAND flash; evaluate latency and energy.</li></ol></article>
+          <article class="workflow-card"><span>Paper 3 · GreenCache</span><h3>Adapt context-cache capacity over time</h3><ol><li>Profile serving, caching, and carbon costs.</li><li>Predict request rate and grid carbon intensity.</li><li>Solve for cache capacity subject to TTFT and TPOT attainment targets.</li><li>Resize and replace entries; compare operational and embodied carbon.</li></ol></article>
+          <article class="workflow-card"><span>Paper 4 · Carbon–SLO</span><h3>Route requests across data centers</h3><ol><li>Calibrate inference latency and power models from GPU measurements.</li><li>Simulate batching, queues, network delay, and regional load.</li><li>Score feasible sites or jointly assign request batches with an optimizer.</li><li>Measure carbon savings together with SLO attainment.</li></ol></article>
+        </div>
+      </section>
+
+      <section class="article" id="paper-pic" role="tabpanel" aria-labelledby="tab-pic" hidden>
+        <p class="paper-label">Paper 1</p>
+        <h2>PolymorPIC: Embedding Polymorphic Processing-in-Cache in RISC-V based Processor for Full-stack Efficient AI Inference</h2>
+        <p class="authors">Cheng Zou, Ziling Wei, Jun Yan Lee, Chen Nie, Kang You, and Zhezhi He</p>
+        <p class="source"><a href="polymorpic-deep-dive.html">Listen and follow the visual paper discussion</a></p>
+        <div class="rule"></div>
+        <section class="discussion-section" id="pic-1-1" data-topic-panel="pic-1-1">
+          <p class="paper-label">1.1 Brief Summary & Contribution</p>
+          <h3>Brief Summary & Contribution</h3>
+          <div class="rule"></div>
+          <p class="summary">Neural-network inference repeatedly moves matrix data between a processor and memory. PolymorPIC reuses the processor’s <span class="term-wrap"><button class="term" data-key="llc" aria-expanded="false">last-level cache (LLC)</button><span class="definition" hidden></span></span> <span class="term-wrap"><button class="term" data-key="sram" aria-expanded="false">SRAM</button><span class="definition" hidden></span></span> as a compute resource: selected cache ways switch from normal caching to <span class="term-wrap"><button class="term" data-key="pic" aria-expanded="false">processing-in-cache (PIC)</button><span class="definition" hidden></span></span>, where a <span class="term-wrap"><button class="term" data-key="bitserial" aria-expanded="false">bit-serial engine</button><span class="definition" hidden></span></span> performs matrix operations. The design includes a software interface, cache-way control, and mechanisms to preserve <span class="term-wrap"><button class="term" data-key="coherence" aria-expanded="false">cache coherence</button><span class="definition" hidden></span></span>, so it is a full-stack processor design rather than a software-only optimization. The authors integrated it into a <span class="term-wrap"><button class="term" data-key="riscv" aria-expanded="false">RISC-V</button><span class="definition" hidden></span></span> system, tested the design in simulation, and validated it on an <span class="term-wrap"><button class="term" data-key="fpga" aria-expanded="false">FPGA</button><span class="definition" hidden></span></span> running Linux. They report 11.5% area overhead for a stated BOOM processor configuration and large energy-efficiency gains over the CPU and a Gemmini-based system for the neural networks they evaluated. The work targets neural-network inference hardware; it does not evaluate LLM-serving carbon.</p>
+          <div class="takeaway"><strong>What the paper contributes</strong>A programmable way to reuse on-chip cache SRAM for computation while coordinating software, processor control, and cache correctness.</div>
+          <p class="source">Paper sources: <a href="https://doi.org/10.1145/3725843.3756066" target="_blank" rel="noreferrer">MICRO 2025 paper</a> · <a href="https://github.com/Intelligent-Computing-Research-Group/PolymorPIC" target="_blank" rel="noreferrer">authors’ project repository</a></p>
+        </section>
+        <section class="discussion-section" id="pic-1-2" data-topic-panel="pic-1-2" hidden>
+          <p class="paper-label">1.2 Motivation</p>
+          <h3>Motivation</h3>
+          <div class="rule"></div>
+          <p class="summary">Dedicated neural-network accelerators can require extra buffers and occupy substantial chip area. Earlier processing-in-cache designs also leave system problems such as programmability, cache coherence, compact integration, and scheduling insufficiently addressed. PolymorPIC asks whether existing processor-cache SRAM can also serve as a practical, reusable compute resource.</p>
+        </section>
+        <section class="discussion-section" id="pic-1-3" data-topic-panel="pic-1-3" hidden>
+          <p class="paper-label">1.3 Literature</p>
+          <h3>Literature</h3>
+          <div class="rule"></div>
+          <p class="summary">The paper builds on neural-network domain-specific accelerators and prior processing-in-cache architectures. It identifies a gap between accelerator-level compute designs and a complete processor system: cache use must coexist with normal CPU execution and preserve coherence while switching modes.</p>
+        </section>
+        <section class="discussion-section" id="pic-1-4" data-topic-panel="pic-1-4" hidden>
+          <p class="paper-label">1.4 Methods</p>
+          <h3>Methods</h3>
+          <div class="rule"></div>
+          <p class="summary">The design uses homogeneous memory arrays with bit-serial compute support. Cache ways can operate in cache mode or processing-in-cache mode. The authors add software interfaces, mode control, a coherence strategy, and scheduling optimizations, integrate the design into a RISC-V-based BOOM system, and validate it in simulation and on an FPGA running Linux.</p>
+        </section>
+        <section class="discussion-section" id="pic-1-5" data-topic-panel="pic-1-5" hidden>
+          <p class="paper-label">1.5 Results and Discussion</p>
+          <h3>Results and Discussion</h3>
+          <div class="rule"></div>
+          <p class="summary">The paper reports 11.5% area overhead for a single-core out-of-order BOOM processor with a 1 MB cache. Across the evaluated neural networks, it reports an average 1543.8× improvement in energy efficiency over the CPU baseline. Compared with a Gemmini NPU co-processor system, it reports 3.76× area efficiency and 3.9× energy efficiency. These results are specific to the tested system and workloads.</p>
+        </section>
+        <section class="discussion-section" id="pic-1-6" data-topic-panel="pic-1-6" hidden>
+          <p class="paper-label">1.6 Conclusion</p>
+          <h3>Conclusion</h3>
+          <div class="rule"></div>
+          <p class="summary">The work demonstrates that processor-cache SRAM can be repurposed for neural-network computation while retaining a usable processor system. Its central result is a full-stack integration that addresses computation, cache-mode control, coherence, scheduling, and software access together.</p>
+        </section>
+        <section class="discussion-section" id="pic-1-7" data-topic-panel="pic-1-7" hidden>
+          <p class="paper-label">1.7 Recommendation</p>
+          <h3>Recommendation</h3>
+          <div class="rule"></div>
+          <p class="summary">This is the most hardware-centered paper in the set. It is a good choice if you want to discuss ML acceleration alongside cache control, coherence, RISC-V integration, and FPGA validation. It requires more architecture and hardware detail than the other three, so it is a less direct fit for a software-majority project.</p>
+        </section>
+        
+      </section>
+
+      <section class="article" id="paper-conduit" role="tabpanel" aria-labelledby="tab-conduit" hidden>
+        <p class="paper-label">Paper 2</p>
+        <h2>Conduit: Programmer-Transparent Near-Data Processing Using Multiple Compute-Capable Resources in Solid State Drives</h2>
+        <p class="authors">Rakesh Nadig and co-authors</p>
+        <p class="source"><a href="conduit-deep-dive.html">Listen and follow the visual paper discussion</a></p>
+        <div class="rule"></div>
+        <section class="discussion-section" id="conduit-2-1" data-topic-panel="conduit-2-1">
+          <p class="paper-label">2.1 Brief Summary & Contribution</p>
+          <h3>Brief Summary & Contribution</h3>
+          <div class="rule"></div>
+          <p class="summary">Many applications spend substantial time and energy moving data between processors and storage. Conduit applies <span class="term-wrap"><button class="term" data-key="ndp" aria-expanded="false">near-data processing (NDP)</button><span class="definition" hidden></span></span> inside a <span class="term-wrap"><button class="term" data-key="ssd" aria-expanded="false">solid-state drive (SSD)</button><span class="definition" hidden></span></span>, which contains several kinds of compute resource: controller cores, SSD DRAM, and NAND flash. At compile time, an <span class="term-wrap"><button class="term" data-key="llvm" aria-expanded="false">LLVM compiler pass</button><span class="definition" hidden></span></span> finds and vectorizes suitable code, then attaches operation information. At runtime, Conduit evaluates each instruction’s compute cost, <span class="term-wrap"><button class="term" data-key="datamovement" aria-expanded="false">data movement</button><span class="definition" hidden></span></span>, dependencies, and resource queues, and chooses among <span class="term-wrap"><button class="term" data-key="isp" aria-expanded="false">in-storage processing (ISP)</button><span class="definition" hidden></span></span>, <span class="term-wrap"><button class="term" data-key="pud" aria-expanded="false">processing using SSD DRAM (PuD-SSD)</button><span class="definition" hidden></span></span>, and <span class="term-wrap"><button class="term" data-key="ifp" aria-expanded="false">in-flash processing (IFP)</button><span class="definition" hidden></span></span>. In an <span class="term-wrap"><button class="term" data-key="simulator" aria-expanded="false">event-driven SSD simulation</button><span class="definition" hidden></span></span> across six workloads, Conduit outperforms the best prior offloading policy by 1.8× and reduces energy by 46%. The result comes from choosing across heterogeneous SSD resources rather than always sending work to just one.</p>
+          <div class="takeaway"><strong>What the paper contributes</strong>A compile-time and runtime software framework that transparently maps operations to the SSD resource best suited to them.</div>
+          <p class="source">Paper source: <a href="https://arxiv.org/abs/2601.17633" target="_blank" rel="noreferrer">arXiv preprint</a></p>
+        </section>
+        <section class="discussion-section" id="conduit-2-2" data-topic-panel="conduit-2-2" hidden>
+          <p class="paper-label">2.2 Motivation</p>
+          <h3>Motivation</h3>
+          <div class="rule"></div>
+          <p class="summary">Moving large data sets between storage and host processors costs time and energy. An SSD contains several kinds of compute resources, but using only one can leave the others idle or perform poorly for a given operation. Manually choosing and integrating an offloading method also places work on application programmers.</p>
+        </section>
+        <section class="discussion-section" id="conduit-2-3" data-topic-panel="conduit-2-3" hidden>
+          <p class="paper-label">2.3 Literature</p>
+          <h3>Literature</h3>
+          <div class="rule"></div>
+          <p class="summary">Prior SSD near-data-processing techniques often target one or two processing paradigms, particular kernels, or specific workloads. Prior host/offload methods can overlook SSD resource heterogeneity and make decisions from a limited set of factors. The paper positions Conduit as a general-purpose way to coordinate the SSD’s different compute resources transparently.</p>
+        </section>
+        <section class="discussion-section" id="conduit-2-4" data-topic-panel="conduit-2-4" hidden>
+          <p class="paper-label">2.4 Methods</p>
+          <h3>Methods</h3>
+          <div class="rule"></div>
+          <p class="summary">A host-side compiler pass identifies and vectorizes suitable code segments and attaches operation metadata. At runtime, Conduit gathers instruction and resource information, considers computation, data movement, dependencies, and resource availability, then dispatches work among in-storage processing, SSD-DRAM processing, and in-flash processing. The evaluation uses an event-driven SSD simulator and six data-intensive workloads.</p>
+        </section>
+        <section class="discussion-section" id="conduit-2-5" data-topic-panel="conduit-2-5" hidden>
+          <p class="paper-label">2.5 Results and Discussion</p>
+          <h3>Results and Discussion</h3>
+          <div class="rule"></div>
+          <p class="summary">Across six workloads, Conduit outperforms the best prior offloading policy by 1.8× and reduces energy by 46%. The paper also reports minimal storage overhead and no additional hardware cost. The benefit comes from matching work to heterogeneous SSD resources; a single fixed destination cannot fit every workload and operation.</p>
+        </section>
+        <section class="discussion-section" id="conduit-2-6" data-topic-panel="conduit-2-6" hidden>
+          <p class="paper-label">2.6 Conclusion</p>
+          <h3>Conclusion</h3>
+          <div class="rule"></div>
+          <p class="summary">The authors conclude that SSD near-data processing can be more broadly useful when compile-time code preparation is paired with runtime, instruction-level resource selection. The framework is designed to use existing SSD resources and keep application programmers from manually selecting an offload path.</p>
+        </section>
+        <section class="discussion-section" id="conduit-2-7" data-topic-panel="conduit-2-7" hidden>
+          <p class="paper-label">2.7 Recommendation</p>
+          <h3>Recommendation</h3>
+          <div class="rule"></div>
+          <p class="summary">This is a strong fit for a software-heavy systems project: the main ideas are compiler transformation, runtime scheduling, cost modeling, and evaluation, with hardware architecture providing the constraints. It is less directly about LLM serving than GreenCache or Carbon–SLO, though its evaluation includes LLM inference.</p>
+        </section>
+        
+      </section>
+
+      <section class="article" id="paper-cache" role="tabpanel" aria-labelledby="tab-cache" hidden>
+        <p class="paper-label">Paper 3</p>
+        <h2>Cache Your Prompt When It’s Green: Carbon-Aware Caching for Large Language Model Serving</h2>
+        <p class="authors">Yuyang Tian, Desen Sun, Yi Ding, and Sihang Liu</p>
+        <p class="source"><a href="greencache-deep-dive.html">Listen and follow the visual paper discussion</a></p>
+        <div class="rule"></div>
+        <section class="discussion-section" id="cache-3-1" data-topic-panel="cache-3-1">
+          <p class="paper-label">3.1 Brief Summary & Contribution</p>
+          <h3>Brief Summary & Contribution</h3>
+          <div class="rule"></div>
+          <p class="summary">Repeated prompts let an LLM service reuse saved computation, but storing those results on high-capacity SSDs also has a manufacturing footprint. The paper’s <span class="term-wrap"><button class="term" data-key="kv" aria-expanded="false">context cache</button><span class="definition" hidden></span></span> saves the <span class="term-wrap"><button class="term" data-key="kvdata" aria-expanded="false">KV cache</button><span class="definition" hidden></span></span> for repeated context, avoiding some <span class="term-wrap"><button class="term" data-key="prefill" aria-expanded="false">prefill</button><span class="definition" hidden></span></span> work and lowering <span class="term-wrap"><button class="term" data-key="operational" aria-expanded="false">operational carbon</button><span class="definition" hidden></span></span>; larger SSD capacity, however, adds <span class="term-wrap"><button class="term" data-key="embodied" aria-expanded="false">embodied carbon</button><span class="definition" hidden></span></span>. GreenCache profiles system behavior, predicts <span class="term-wrap"><button class="term" data-key="rate" aria-expanded="false">request rate</button><span class="definition" hidden></span></span> and grid <span class="term-wrap"><button class="term" data-key="ci" aria-expanded="false">carbon intensity</button><span class="definition" hidden></span></span>, then uses an <span class="term-wrap"><button class="term" data-key="ilp" aria-expanded="false">integer linear program (ILP)</button><span class="definition" hidden></span></span> to choose cache capacity while enforcing <span class="term-wrap"><button class="term" data-key="slo" aria-expanded="false">latency service targets (SLOs)</button><span class="definition" hidden></span></span>, including <span class="term-wrap"><button class="term" data-key="ttft" aria-expanded="false">TTFT</button><span class="definition" hidden></span></span> and <span class="term-wrap"><button class="term" data-key="tpot" aria-expanded="false">TPOT</button><span class="definition" hidden></span></span>. Its cache manager resizes the allocation and selects which entries to keep. In the full-paper evaluation, GreenCache reports a 15.1% average carbon reduction for Llama 3 70B in the France grid, reaching 25.3%, while keeping more than 90% of requests within latency constraints.</p>
+          <div class="takeaway"><strong>What the paper contributes</strong>A cache controller that changes SSD cache size as workload demand and electricity carbon intensity change, balancing operating savings against storage’s embodied cost.</div>
+          <p class="source">Paper source: <a href="https://arxiv.org/abs/2505.23970" target="_blank" rel="noreferrer">arXiv full paper</a> · <a href="https://nvmw.ucsd.edu/nvmw2026-program/nvmw2026-final100.pdf" target="_blank" rel="noreferrer">earlier NVMW report</a></p>
+        </section>
+        <section class="discussion-section" id="cache-3-2" data-topic-panel="cache-3-2" hidden>
+          <p class="paper-label">3.2 Motivation</p>
+          <h3>Motivation</h3>
+          <div class="rule"></div>
+          <p class="summary">Caching repeated LLM prompt contexts can avoid recomputing prefill work, reducing electricity use and operational carbon. Larger, faster SSDs also carry manufacturing emissions. A cache sized only for performance or hit rate can therefore miss the trade-off between emissions avoided during service and emissions embodied in storage.</p>
+        </section>
+        <section class="discussion-section" id="cache-3-3" data-topic-panel="cache-3-3" hidden>
+          <p class="paper-label">3.3 Literature</p>
+          <h3>Literature</h3>
+          <div class="rule"></div>
+          <p class="summary">Earlier LLM serving work studies caching to reduce latency or computation, and sustainable-computing work often focuses on operational emissions from processors and electricity. The paper brings SSD embodied carbon into the LLM caching decision and relates changing cache capacity to both workload demand and grid conditions.</p>
+        </section>
+        <section class="discussion-section" id="cache-3-4" data-topic-panel="cache-3-4" hidden>
+          <p class="paper-label">3.4 Methods</p>
+          <h3>Methods</h3>
+          <div class="rule"></div>
+          <p class="summary">The authors profile LLM serving and caching behavior, predict request demand and carbon intensity, and formulate cache-capacity selection as an integer linear program subject to TTFT and TPOT attainment constraints. A cache manager applies the selected capacity and replacement policy over time. The evaluation studies prediction and profiling errors, resizing intervals, SSD lifetime, workloads, and electricity grids.</p>
+        </section>
+        <section class="discussion-section" id="cache-3-5" data-topic-panel="cache-3-5" hidden>
+          <p class="paper-label">3.5 Results and Discussion</p>
+          <h3>Results and Discussion</h3>
+          <div class="rule"></div>
+          <p class="summary">In the reported Llama 3 70B evaluation for the France grid, GreenCache reduces average carbon emissions by 15.1%, reaching 25.3%, while keeping more than 90% of requests within latency constraints. The results show that the value of caching depends on request rate, grid carbon intensity, cache size, and the embodied-carbon accounting assumptions.</p>
+        </section>
+        <section class="discussion-section" id="cache-3-6" data-topic-panel="cache-3-6" hidden>
+          <p class="paper-label">3.6 Conclusion</p>
+          <h3>Conclusion</h3>
+          <div class="rule"></div>
+          <p class="summary">The paper concludes that storage should be included in carbon-aware LLM-serving decisions. Adapting cache capacity over time can balance reduced computation against the carbon cost of SSD capacity while maintaining performance targets.</p>
+        </section>
+        <section class="discussion-section" id="cache-3-7" data-topic-panel="cache-3-7" hidden>
+          <p class="paper-label">3.7 Recommendation</p>
+          <h3>Recommendation</h3>
+          <div class="rule"></div>
+          <p class="summary">This is one of the closest matches to your stated interests in software, LLMs, and ML systems. Its main discussion can focus on prediction, optimization, cache management, carbon accounting, and latency constraints; the SSD is important to the model but the contribution is primarily a system policy rather than a new chip design.</p>
+        </section>
+        
+      </section>
+
+      <section class="article" id="paper-carbon" role="tabpanel" aria-labelledby="tab-carbon" hidden>
+        <p class="paper-label">Paper 4</p>
+        <h2>Dissecting the Carbon–SLO Tension in Geo-Distributed LLM Serving</h2>
+        <p class="authors">Burak Topcu, Musa Cim, Zuhal Ozturk, and Mahmut Taylan Kandemir</p>
+        <p class="source"><a href="carbon-slo-deep-dive.html">Listen and follow the visual paper discussion</a></p>
+        <div class="rule"></div>
+        <section class="discussion-section" id="carbon-4-1" data-topic-panel="carbon-4-1">
+          <p class="paper-label">4.1 Brief Summary & Contribution</p>
+          <h3>Brief Summary & Contribution</h3>
+          <div class="rule"></div>
+          <p class="summary">The paper asks how to lower the carbon emissions of serving language models without making responses too slow. Sending every request to the cleanest electricity grid can overload that location, so the authors build a simulator of <span class="term-wrap"><button class="term" data-key="geo" aria-expanded="false">geo-distributed serving</button><span class="definition" hidden></span></span> that models GPU power, prompt processing, request queues, <span class="term-wrap"><button class="term" data-key="batching" aria-expanded="false">continuous batching</button><span class="definition" hidden></span></span>, and network delay. They use it to compare schedulers, from a fast per-request rule to a <span class="term-wrap"><button class="term" data-key="facilitymilp" aria-expanded="false">facility MILP</button><span class="definition" hidden></span></span> that assigns requests in groups and accounts for shared site energy. In the evaluated settings, the MILP approach reduces emissions by up to 60% against <span class="term-wrap"><button class="term" data-key="rr" aria-expanded="false">round robin</button><span class="definition" hidden></span></span>, with 3% average <span class="term-wrap"><button class="term" data-key="slo" aria-expanded="false">SLO violation</button><span class="definition" hidden></span></span>. Savings grow when sites’ electricity has different <span class="term-wrap"><button class="term" data-key="ci" aria-expanded="false">carbon intensity (CI)</button><span class="definition" hidden></span></span> and shrink as load rises; frequent load updates help protect latency.</p>
+          <div class="takeaway"><strong>What the paper contributes</strong>A hardware-calibrated serving simulator and schedulers that expose the trade-off between carbon reduction and response-time targets.</div>
+          <p class="source">Paper source: <a href="https://arxiv.org/abs/2610.14571" target="_blank" rel="noreferrer">arXiv preprint</a></p>
+        </section>
+        <section class="discussion-section" id="carbon-4-2" data-topic-panel="carbon-4-2" hidden>
+          <p class="paper-label">4.2 Motivation</p>
+          <h3>Motivation</h3>
+          <div class="rule"></div>
+          <p class="summary">A scheduler could route requests toward regions with lower-carbon electricity, but sending too many requests to one region can increase queueing and response time. Earlier models that ignore inference-engine behavior can misestimate latency and the feasible carbon savings. The paper makes the carbon-versus-latency trade-off its central question.</p>
+        </section>
+        <section class="discussion-section" id="carbon-4-3" data-topic-panel="carbon-4-3" hidden>
+          <p class="paper-label">4.3 Literature</p>
+          <h3>Literature</h3>
+          <div class="rule"></div>
+          <p class="summary">Prior carbon-aware geo-distributed scheduling studies use different planning intervals and latency formulations. The paper’s comparison identifies missing or simplified treatment of continuous batching, queueing, workload- and phase-dependent power, inter-region transfer delay, and benchmark-grounded TTFT/TPOT targets. It uses this gap to motivate a latency-centric evaluation.</p>
+        </section>
+        <section class="discussion-section" id="carbon-4-4" data-topic-panel="carbon-4-4" hidden>
+          <p class="paper-label">4.4 Methods</p>
+          <h3>Methods</h3>
+          <div class="rule"></div>
+          <p class="summary">The authors calibrate prefill, decode, and power models with GPU measurements, then build a simulator of data centers, inference engines, queues, and regional schedulers. They compare increasingly detailed policies, including greedy request routing, batch-level ILP scheduling, iterative load-aware optimization, and a facility MILP that accounts for shared energy across batched requests. The evaluation covers three LLMs and MLPerf latency objectives.</p>
+        </section>
+        <section class="discussion-section" id="carbon-4-5" data-topic-panel="carbon-4-5" hidden>
+          <p class="paper-label">4.5 Results and Discussion</p>
+          <h3>Results and Discussion</h3>
+          <div class="rule"></div>
+          <p class="summary">The facility MILP reduces emissions by up to 60% relative to round robin, with 3% average SLO violation in the reported settings. Savings increase when grid carbon intensity differs more across data centers and shrink as system load rises. SLO attainment also depends on how frequently schedulers receive updated load information.</p>
+        </section>
+        <section class="discussion-section" id="carbon-4-6" data-topic-panel="carbon-4-6" hidden>
+          <p class="paper-label">4.6 Conclusion</p>
+          <h3>Conclusion</h3>
+          <div class="rule"></div>
+          <p class="summary">The paper concludes that realistic inference-engine dynamics are necessary to evaluate carbon-aware LLM routing under latency constraints. Batch-level energy accounting improves the carbon–SLO trade-off, but its achievable savings depend on workload, grid differences, and scheduler information freshness.</p>
+        </section>
+        <section class="discussion-section" id="carbon-4-7" data-topic-panel="carbon-4-7" hidden>
+          <p class="paper-label">4.7 Recommendation</p>
+          <h3>Recommendation</h3>
+          <div class="rule"></div>
+          <p class="summary">This is a strong fit if you want a software- and LLM-systems discussion centered on scheduling, simulation, optimization, and latency. It uses GPU measurements to ground its model, but does not propose a new GPU or chip architecture, so the hardware emphasis is modest.</p>
+        </section>
+        
+      </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const definitions={
+      inference:'Running a trained model to produce an answer or prediction. These papers focus on how the system serves or accelerates this computation, not on training the models.',
+      resourcechoice:'Choosing which site, cache, memory, or compute unit should handle the current work. Each of these papers makes a version of this decision, but at a different layer.',
+      geo:'The service runs across data centers in different geographic regions. A scheduler can choose a local or remote site for each request.',
+      batching:'Continuous batching admits requests as running requests finish, instead of waiting for one fixed batch to complete. This changes queueing and latency.',
+      facilitymilp:'A mixed-integer linear program that chooses request placements while accounting for site capacity and shared facility energy. “Mixed-integer” means some decisions are whole-number choices, such as whether a site is active.',
+      rr:'Round robin sends requests around a list of sites in turn. It is a comparison baseline here and does not choose based on grid carbon intensity.',
+      slo:'A service-level objective is a performance target. In this paper, a request violates its SLO if it misses its <span class="term-wrap"><button class="term" data-key="ttft" aria-expanded="false">time-to-first-token</button><span class="definition" hidden></span></span> or <span class="term-wrap"><button class="term" data-key="tpot" aria-expanded="false">time-per-output-token</button><span class="definition" hidden></span></span> budget.',
+      kv:'A context cache keeps computation from an earlier prompt context so a later request with the same context can reuse it instead of repeating that work. It stores the <span class="term-wrap"><button class="term" data-key="kvdata" aria-expanded="false">KV cache</button><span class="definition" hidden></span></span>.',
+      kvdata:'The key-value cache stores attention keys and values calculated for earlier tokens. Reusing them can skip part of prompt processing.',
+      prefill:'The LLM phase that processes the input prompt before it begins generating the answer.',
+      operational:'Emissions associated with electricity consumed while the system runs. The amount depends on energy use and the grid’s <span class="term-wrap"><button class="term" data-key="ci" aria-expanded="false">carbon intensity</button><span class="definition" hidden></span></span>.',
+      embodied:'Emissions associated with manufacturing hardware. GreenCache accounts for an allocated share of the <span class="term-wrap"><button class="term" data-key="ssd" aria-expanded="false">SSD</button><span class="definition" hidden></span></span> carbon over its service lifetime.',
+      ilp:'An optimization model that chooses among discrete options while satisfying constraints. GreenCache uses it to select cache capacity subject to a latency-attainment target.',
+      rate:'The number of requests arriving in a period of time. GreenCache predicts how this demand changes.',
+      ci:'Carbon intensity is the greenhouse-gas emissions associated with each unit of electricity, often measured in grams of CO₂ per kilowatt-hour (gCO₂/kWh).',
+      ttft:'Time to first token: the elapsed time from request arrival until the LLM returns its first generated token.',
+      tpot:'Time per output token: the average time needed to generate each token after the answer has started.',
+      llc:'The last-level cache is the largest on-chip cache, typically the last cache level before main memory. It is built from <span class="term-wrap"><button class="term" data-key="sram" aria-expanded="false">SRAM</button><span class="definition" hidden></span></span>.',
+      pic:'Using memory already in the processor cache to perform computation, rather than only storing data for the CPU to read later.',
+      bitserial:'A method that performs arithmetic over bits in sequence, reusing simple processing hardware. In PolymorPIC it supports matrix computation in cache SRAM.',
+      coherence:'The rules and hardware that keep cached data consistent when different processors or devices may read or update it.',
+      sram:'Static random-access memory: fast on-chip memory that retains data while powered. It is commonly used to build processor caches.',
+      riscv:'An open instruction-set architecture that defines instructions a processor can execute. PolymorPIC is integrated into a RISC-V-based processor.',
+      fpga:'A field-programmable gate array is reconfigurable hardware used to implement and validate a digital system prototype.',
+      ndp:'Near-data processing runs computation close to where data is stored to reduce data movement between storage and the host processor.',
+      ssd:'A solid-state drive stores data in flash memory and has an internal controller. The paper also uses its internal DRAM and controller cores for computation.',
+      llvm:'A compiler framework. Conduit uses a compile-time pass to transform eligible application code and attach information used for runtime offloading.',
+      datamovement:'Moving operands between the SSD’s compute resources, such as from NAND flash to SSD DRAM or to the controller. This takes time and energy.',
+      simulator:'A software model used to estimate system behavior. Conduit evaluates its design with an event-driven SSD simulator rather than a fabricated prototype.',
+      isp:'Computation on general-purpose cores embedded in the SSD controller.',
+      pud:'Processing that uses the DRAM located inside the SSD, close to the stored data.',
+      ifp:'Computation performed within NAND flash resources using flash-specific operations.'
+    };
+    const nav=document.querySelector('nav[aria-label="Paper discussion sections"]');
+    const tabs=[...nav.querySelectorAll('[role="tab"]')];
+    const groups=[...nav.querySelectorAll('.menu-group')];
+    const panels=[...document.querySelectorAll('.article[role="tabpanel"]')];
+    const introTab=document.getElementById('tab-compare');
+    const glossaryTab=document.getElementById('tab-glossary');
+    const workflowTab=document.getElementById('tab-workflow');
+    const appendixTab=document.getElementById('tab-appendix');
+    const papersToggle=document.getElementById('tab-papers');
+    const papersContent=document.getElementById('papers-content');
+    function closeGroups(except=null){
+      groups.forEach(group=>{
+        const open=group===except;
+        group.querySelector('.menu-parent').setAttribute('aria-expanded',String(open));
+        group.querySelector('.submenu').hidden=!open;
+      });
+    }
+    function selectTab(tab){
+      tabs.forEach(item=>{item.setAttribute('aria-selected',String(item===tab));item.tabIndex=item===tab?0:-1;});
+      panels.forEach(panel=>panel.hidden=panel.id!==tab.getAttribute('aria-controls'));
+      const activePanel=document.getElementById(tab.getAttribute('aria-controls'));
+      if(activePanel)activePanel.scrollTop=0;
+      if(tab===introTab||tab===workflowTab||tab===appendixTab){closeGroups();return;}
+      if(tab===glossaryTab){papersContent.hidden=false;papersToggle.setAttribute('aria-expanded','true');closeGroups();return;}
+      const group=tab.closest('.menu-group');
+      papersContent.hidden=false;papersToggle.setAttribute('aria-expanded','true');
+      closeGroups(group);
+      const panel=document.getElementById(tab.getAttribute('aria-controls'));
+      panel.querySelectorAll('[data-topic-panel]').forEach(section=>section.hidden=section.id!==tab.dataset.topic);
+    }
+    tabs.forEach(tab=>tab.addEventListener('click',()=>selectTab(tab)));
+    groups.forEach(group=>group.querySelector('.menu-parent').addEventListener('click',()=>{
+      const first=group.querySelector('[role="tab"]');
+      selectTab(first);first.focus();
+    }));
+    papersToggle.addEventListener('click',()=>{
+      const opening=papersContent.hidden;
+      if(!opening&&tabs.some(tab=>tab.getAttribute('aria-selected')==='true'&&tab!==introTab&&tab!==workflowTab&&tab!==appendixTab))selectTab(introTab);
+      papersContent.hidden=!opening;papersToggle.setAttribute('aria-expanded',String(opening));
+    });
+    nav.addEventListener('keydown',event=>{
+      const visibleTabs=tabs.filter(tab=>(!tab.closest('.submenu')||!tab.closest('.submenu').hidden)&&(!tab.closest('#papers-content')||!papersContent.hidden));
+      const index=visibleTabs.indexOf(document.activeElement);
+      if(index<0)return;
+      let next=index;
+      if(event.key==='ArrowDown'||event.key==='ArrowRight')next=(index+1)%visibleTabs.length;
+      else if(event.key==='ArrowUp'||event.key==='ArrowLeft')next=(index+visibleTabs.length-1)%visibleTabs.length;
+      else if(event.key==='Home')next=0;else if(event.key==='End')next=visibleTabs.length-1;else return;
+      event.preventDefault();visibleTabs[next].focus();selectTab(visibleTabs[next]);
+    });
+    document.addEventListener('click',event=>{
+      const matrixTerm=event.target.closest('.matrix-term');
+      if(matrixTerm){const definition=document.getElementById(matrixTerm.getAttribute('aria-controls'));definition.hidden=!definition.hidden;matrixTerm.setAttribute('aria-expanded',String(!definition.hidden));return;}
+      const expandedToggle=event.target.closest('.expanded-toggle');
+      if(expandedToggle){const discussion=document.getElementById(expandedToggle.getAttribute('aria-controls'));discussion.hidden=!discussion.hidden;expandedToggle.setAttribute('aria-expanded',String(!discussion.hidden));expandedToggle.textContent=discussion.hidden?'[Open expanded discussion]':'[Close expanded discussion]';return;}
+      const term=event.target.closest('.term');if(!term)return;
+      const wrap=term.closest('.term-wrap');const definition=wrap.querySelector(':scope > .definition');
+      if(!definition)return;
+      if(!definition.dataset.ready){definition.innerHTML=definitions[term.dataset.key]||'A paper-specific term.';definition.dataset.ready='true';}
+      const opening=definition.hidden;
+      definition.hidden=!opening;term.setAttribute('aria-expanded',String(opening));
+    });
+  </script>
+</body>
+</html>

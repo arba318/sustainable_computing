@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PolymorPIC — Complete Visual Paper Walkthrough</title>
+<style>
+  :root {
+    --bg: #eef1f5;
+    --card: #f8f9fb;
+    --ink: #1f2933;
+    --muted: #52606d;
+    --border: #cbd2d9;
+    --accent: #2e7d82;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .player-shell {
+    width: 100%;
+    max-width: 1120px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(31, 41, 51, 0.08);
+    overflow: hidden;
+  }
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #f6f7f9;
+  }
+  svg#stage {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  button {
+    border: 1px solid var(--border);
+    background: #f8f9fb;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  button:hover { background: #e6ebf1; }
+  button.primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  button.primary:hover { background: #25666a; }
+  input[type="range"] {
+    flex: 1;
+    min-width: 180px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .time-readout {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    color: var(--muted);
+    min-width: 92px;
+    text-align: right;
+  }
+  .voice-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .paper-guide { width: 100%; max-width: 1120px; margin: 28px auto 60px; color: #1f2933; }
+  .guide-head, .guide-panel { background: #fff; border: 1px solid #d7dfe7; border-radius: 14px; box-shadow: 0 8px 24px rgba(31,41,51,.05); }
+  .guide-head { padding: 26px 30px; margin-bottom: 16px; }
+  .guide-kicker, .guide-label { color: #287980; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 800; }
+  .guide-head h1 { color: #193b70; font-size: clamp(25px,4vw,38px); line-height: 1.12; margin: 9px 0 8px; }
+  .guide-head p { color: #52606d; margin: 0; line-height: 1.55; }
+  .guide-layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 16px; align-items: start; }
+  .guide-nav { display: grid; gap: 7px; position: sticky; top: 12px; }
+  .guide-nav button { width: 100%; text-align: left; padding: 11px 13px; background: #fff; border-color: #d7dfe7; line-height: 1.25; }
+  .guide-nav button[aria-selected="true"] { background: #193b70; color: #fff; border-color: #193b70; }
+  .guide-nav button small { display:block; opacity:.78; font-size:10px; margin-bottom:4px; letter-spacing:.08em; text-transform:uppercase; }
+  .guide-panel { min-width:0; padding: clamp(18px,3vw,34px); line-height:1.65; }
+  .guide-panel[hidden] { display:none; }
+  .guide-panel h2 { color:#193b70; font-size:clamp(24px,3vw,34px); line-height:1.18; margin:5px 0 14px; }
+  .guide-panel h3 { color:#193b70; font-size:20px; margin:22px 0 8px; }
+  .guide-panel h4 { color:#2e6673; font-size:15px; margin:17px 0 6px; }
+  .guide-panel p { margin: 9px 0; }
+  .guide-panel ul, .guide-panel ol { padding-left: 22px; }
+  .guide-panel li { margin: 5px 0; }
+  .guide-note { background:#f1f6fa; border-left:4px solid #2e7d82; border-radius:5px; padding:12px 15px; margin:16px 0; color:#334e68; }
+  .guide-caution { background:#fff6e8; border-left:4px solid #b57c2e; border-radius:5px; padding:12px 15px; margin:16px 0; color:#6d4b19; }
+  .guide-svg { width:100%; height:auto; display:block; margin:16px 0; border:1px solid #dbe3ea; border-radius:10px; background:#f8fafc; }
+  .guide-svg text { font-family: system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .guide-table-wrap { overflow-x:auto; margin:12px 0 18px; }
+  .guide-table { width:100%; border-collapse:collapse; font-size:13px; line-height:1.4; }
+  .guide-table th,.guide-table td { padding:8px 9px; border-bottom:1px solid #dbe3ea; text-align:left; vertical-align:top; }
+  .guide-table th { background:#edf3f8; color:#193b70; font-weight:750; }
+  .guide-table code,.eq { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#f1f4f7; border-radius:4px; padding:2px 5px; }
+  .equation { overflow-x:auto; background:#f4f7fa; border:1px solid #dbe3ea; border-radius:9px; padding:15px; margin:12px 0; font-family:Georgia,serif; font-size:18px; text-align:center; }
+  .mini-controls { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0; }
+  .mini-controls button { font-size:12px; }
+  .mini-controls button[aria-pressed="true"] { background:#2e7d82; color:#fff; border-color:#2e7d82; }
+  .visual-state { background:#f5f8fb; border:1px solid #dbe3ea; border-radius:9px; padding:13px; margin:10px 0; }
+  .way-map { display:grid; grid-template-columns:repeat(8,minmax(35px,1fr)); gap:5px; margin:12px 0; }
+  .way { min-height:46px; border-radius:6px; display:grid; place-items:center; font-size:12px; font-weight:750; border:1px solid #a7c0b4; background:#e5ece9; color:#2f5443; }
+  .way.pic-capable { background:#f6ecd9; color:#825314; border-color:#d5a662; }
+  .way.selected { outline:3px solid #2e7d82; outline-offset:1px; background:#d7eeee; }
+  .bar-chart { display:grid; gap:10px; margin:14px 0; }
+  .bar-row { display:grid; grid-template-columns:minmax(125px,190px) 1fr minmax(65px,auto); gap:8px; align-items:center; font-size:13px; }
+  .bar-track { height:18px; background:#e9eef3; border-radius:4px; overflow:hidden; }
+  .bar { height:100%; background:#2e7d82; border-radius:4px; min-width:2px; }
+  .bar.alt { background:#59799b; }
+  details.guide-detail { border-top:1px solid #dbe3ea; padding:10px 0; }
+  details.guide-detail summary { cursor:pointer; color:#193b70; font-weight:700; }
+  .caption { color:#60758b; font-size:12px; line-height:1.4; margin-top:-8px!important; }
+  .step-card { border:1px solid #dbe3ea; border-radius:8px; padding:10px 12px; background:#fff; }
+  .chapter-foot { display:flex; justify-content:space-between; gap:8px; border-top:1px solid #dbe3ea; padding-top:15px; margin-top:24px; }
+  @media (max-width:760px) { .guide-layout { grid-template-columns:1fr; } .guide-nav { position:static; grid-template-columns:repeat(2,minmax(0,1fr)); } .guide-nav button { min-height:54px; } .guide-head { padding:20px; } }
+  @media (max-width:420px) { .guide-nav { grid-template-columns:1fr 1fr; } .way-map { grid-template-columns:repeat(4,minmax(42px,1fr)); } .bar-row { grid-template-columns:105px 1fr 55px; font-size:11px; } .bar-row strong { font-size:11px; } }
+
+.audio-dock{position:sticky;top:8px;z-index:20;background:#173a6c;color:#fff;border-radius:14px;padding:12px 16px;margin:14px 0;box-shadow:0 8px 24px #10274430}
+.audio-title{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap}.audio-kicker{font-size:.68rem;letter-spacing:.14em;font-weight:850;color:#a5dbe0}.audio-title strong{font-size:1rem}.audio-note{font-size:.78rem;color:#d4e1ef}
+.audio-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.audio-buttons button,.audio-buttons select{border:1px solid #b7c9dc;border-radius:8px;background:#fff;color:#183b6d;padding:7px 10px;font-weight:750;cursor:pointer}.audio-buttons button.audio-primary{background:#28a0a5;color:#fff;border-color:#28a0a5}.audio-buttons label{font-size:.78rem;color:#e0eaf4;display:flex;align-items:center;gap:5px}.audio-buttons select{padding:6px;font-size:.78rem}.audio-buttons #audio-status{font-size:.78rem;color:#d7e7f7;margin-left:auto;min-width:190px}
+.tts-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:760px){.audio-dock{top:0;border-radius:0;margin:10px -10px;padding:11px}.audio-buttons #audio-status{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="player-shell">
+  <div class="stage-wrap">
+    <svg id="stage" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#486581" />
+        </marker>
+        <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#67568C" />
+        </marker>
+        <marker id="arrow-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45646" />
+        </marker>
+        <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D82" />
+        </marker>
+        <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#B57C2E" />
+        </marker>
+      </defs>
+
+      <!-- Canvas Background -->
+      <rect x="0" y="0" width="1280" height="720" fill="#F6F7F9" />
+
+      <!-- Header -->
+      <rect x="0" y="0" width="1280" height="64" fill="#FFFFFF" />
+      <line x1="0" y1="64" x2="1280" y2="64" stroke="#D9E2EC" stroke-width="1.5" />
+      <rect id="scene-pill" x="36" y="16" width="295" height="32" rx="16" fill="#E6F2F2" stroke="#99C7C9" stroke-width="1" />
+      <text id="scene-title" x="183" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#235F63">Scene 1 of 5 — The usual setup</text>
+      <text x="1244" y="37" text-anchor="end" font-size="14" font-weight="600" fill="#627D98" id="header-clock">00:00 / 01:10</text>
+
+      <!-- ==================== SCENE 1 (0 - 12s) ==================== -->
+      <g id="g-scene1">
+        <!-- On-Chip Boundary -->
+        <rect x="60" y="92" width="770" height="490" rx="14" fill="#ECEFF3" stroke="#9FB3C8" stroke-width="2" />
+        <text x="84" y="124" font-size="16" font-weight="700" fill="#334E68">Processor Chip (On-Chip Components)</text>
+
+        <!-- CPU -->
+        <rect x="96" y="160" width="245" height="170" rx="10" fill="#DCE7F2" stroke="#3B6E9C" stroke-width="2" />
+        <text x="218" y="200" text-anchor="middle" font-size="20" font-weight="700" fill="#1F4568">CPU</text>
+        <text x="218" y="232" text-anchor="middle" font-size="14" fill="#334E68">Runs software</text>
+        <rect x="120" y="256" width="196" height="50" rx="6" fill="#FFFFFF" stroke="#82A7C9" stroke-width="1.2" />
+        <text x="218" y="286" text-anchor="middle" font-size="13" font-weight="600" fill="#3B6E9C">Software issues commands</text>
+
+        <!-- On-Chip Last-Level Cache -->
+        <rect x="415" y="160" width="380" height="360" rx="10" fill="#E5ECE9" stroke="#4E7A66" stroke-width="2" />
+        <text x="605" y="196" text-anchor="middle" font-size="18" font-weight="700" fill="#2F5443">On-Chip Last-Level Cache</text>
+        <text x="605" y="220" text-anchor="middle" font-size="14" fill="#4E7A66">(Made of SRAM)</text>
+        <!-- Decorative SRAM Array Grid -->
+        <g id="s1-sram-grid" transform="translate(450, 245)">
+          <rect x="0" y="0" width="145" height="65" rx="6" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <rect x="165" y="0" width="145" height="65" rx="6" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <rect x="0" y="82" width="145" height="65" rx="6" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <rect x="165" y="82" width="145" height="65" rx="6" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <rect x="0" y="164" width="145" height="65" rx="6" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <rect x="165" y="164" width="145" height="65" rx="6" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <text x="72" y="38" text-anchor="middle" font-size="13" fill="#4E7A66">SRAM Array</text>
+          <text x="237" y="38" text-anchor="middle" font-size="13" fill="#4E7A66">SRAM Array</text>
+          <text x="72" y="120" text-anchor="middle" font-size="13" fill="#4E7A66">SRAM Array</text>
+          <text x="237" y="120" text-anchor="middle" font-size="13" fill="#4E7A66">SRAM Array</text>
+          <text x="72" y="202" text-anchor="middle" font-size="13" fill="#4E7A66">SRAM Array</text>
+          <text x="237" y="202" text-anchor="middle" font-size="13" fill="#4E7A66">SRAM Array</text>
+        </g>
+
+        <!-- Software Command Path -->
+        <path d="M 218 330 L 218 545 L 1060 545 L 1060 478" fill="none" stroke="#67568C" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-indigo)" />
+        <rect x="465" y="528" width="290" height="32" rx="6" fill="#FFFFFF" stroke="#C5B9DC" stroke-width="1.2" />
+        <text x="610" y="549" text-anchor="middle" font-size="13" font-weight="600" fill="#514075">Software command (not computing itself)</text>
+
+        <!-- Separate Accelerator -->
+        <rect id="s1-accel" x="920" y="160" width="300" height="310" rx="12" fill="#F7E3DF" stroke="#B45646" stroke-width="2" />
+        <text x="1070" y="204" text-anchor="middle" font-size="19" font-weight="700" fill="#7D3225">Separate Accelerator</text>
+        <text x="1070" y="232" text-anchor="middle" font-size="14" fill="#9E4738">Specialized hardware</text>
+        <rect x="960" y="265" width="220" height="115" rx="8" fill="#FFFFFF" stroke="#D99C92" stroke-width="1.5" />
+        <text id="s1-accel-status" x="1070" y="328" text-anchor="middle" font-size="15" font-weight="600" fill="#7D3225">Waiting for data...</text>
+
+        <!-- Data Bus: Cache <-> Accelerator -->
+        <line x1="795" y1="280" x2="914" y2="280" stroke="#B45646" stroke-width="3" marker-end="url(#arrow-coral)" />
+        <line x1="920" y1="390" x2="801" y2="390" stroke="#4E7A66" stroke-width="3" marker-end="url(#arrow-slate)" />
+
+        <!-- Cost Warning Pill -->
+        <rect id="s1-cost-badge" x="802" y="102" width="320" height="38" rx="8" fill="#FFF3E0" stroke="#D99B43" stroke-width="1.5" opacity="0" />
+        <text id="s1-cost-text" x="962" y="126" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8C580C" opacity="0">Moving data takes time and energy</text>
+
+        <!-- Moving Data & Result Packets -->
+        <g id="s1-pkt-out" opacity="0">
+          <rect x="780" y="262" width="72" height="34" rx="6" fill="#B45646" />
+          <text x="816" y="284" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Data</text>
+        </g>
+        <g id="s1-pkt-back" opacity="0">
+          <rect x="870" y="373" width="76" height="34" rx="6" fill="#4E7A66" />
+          <text x="908" y="395" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Result</text>
+        </g>
+      </g>
+
+      <!-- ==================== SCENE 2 (12 - 25s) ==================== -->
+      <g id="g-scene2" opacity="0">
+        <!-- Zoomed On-Chip Cache Cutaway -->
+        <rect x="80" y="92" width="1120" height="495" rx="14" fill="#ECEFF3" stroke="#9FB3C8" stroke-width="2" />
+        <text x="110" y="128" font-size="18" font-weight="700" fill="#334E68">On-Chip Last-Level Cache — Zoomed Cutaway (SRAM Arrays)</text>
+        <text x="110" y="148" font-size="12" font-weight="600" fill="#60758B">Conceptual split, not to scale · reference BOOM-S: way 0 stays CPU cache; ways 1–15 are PIC-capable</text>
+
+        <!-- Left Portion: Normal CPU Caching -->
+        <rect x="116" y="156" width="490" height="395" rx="10" fill="#E5ECE9" stroke="#4E7A66" stroke-width="2" />
+        <text x="361" y="192" text-anchor="middle" font-size="18" font-weight="700" fill="#2F5443">Portion 1: Normal CPU Caching</text>
+        <text x="361" y="216" text-anchor="middle" font-size="13.5" fill="#4E7A66">Reserved for ordinary processor data</text>
+        <g transform="translate(150, 242)">
+          <rect x="0" y="0" width="195" height="120" rx="8" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <rect x="225" y="0" width="195" height="120" rx="8" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <rect x="0" y="145" width="195" height="120" rx="8" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <rect x="225" y="145" width="195" height="120" rx="8" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <text x="97" y="65" text-anchor="middle" font-size="14" font-weight="600" fill="#4E7A66">SRAM Array</text>
+          <text x="322" y="65" text-anchor="middle" font-size="14" font-weight="600" fill="#4E7A66">SRAM Array</text>
+          <text x="97" y="210" text-anchor="middle" font-size="14" font-weight="600" fill="#4E7A66">SRAM Array</text>
+          <text x="322" y="210" text-anchor="middle" font-size="14" font-weight="600" fill="#4E7A66">SRAM Array</text>
+        </g>
+
+        <!-- Control Block Mode Switch -->
+        <rect x="655" y="146" width="510" height="58" rx="9" fill="#E9E4F2" stroke="#67568C" stroke-width="2" />
+        <text x="910" y="173" text-anchor="middle" font-size="16" font-weight="700" fill="#453666">Control Block (Mode Switch)</text>
+        <text id="s2-ctrl-sub" x="910" y="193" text-anchor="middle" font-size="13" fill="#67568C">Assigning right portion to Processing-in-Cache (PIC)...</text>
+        <line id="s2-switch-arrow" x1="910" y1="204" x2="910" y2="236" stroke="#67568C" stroke-width="3" marker-end="url(#arrow-indigo)" />
+
+        <!-- Right Portion: Assignable -> PIC Mode -->
+        <rect id="s2-pic-box" x="655" y="242" width="510" height="309" rx="10" fill="#E5ECE9" stroke="#4E7A66" stroke-width="2" />
+        <text id="s2-pic-title" x="910" y="276" text-anchor="middle" font-size="18" font-weight="700" fill="#2F5443">Portion 2: Assignable Cache SRAM</text>
+        <g transform="translate(690, 298)">
+          <rect id="s2-arr1" x="0" y="0" width="205" height="92" rx="8" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <rect id="s2-arr2" x="235" y="0" width="205" height="92" rx="8" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.5" />
+          <text x="102" y="51" text-anchor="middle" font-size="14" font-weight="600" fill="#52606D">SRAM Array (Storage)</text>
+          <text x="337" y="51" text-anchor="middle" font-size="14" font-weight="600" fill="#52606D">SRAM Array (Storage)</text>
+        </g>
+
+        <!-- Crucial Clarification Callout -->
+        <g id="s2-clarify" opacity="0">
+          <rect x="690" y="416" width="440" height="114" rx="8" fill="#FFFFFF" stroke="#B57C2E" stroke-width="1.8" />
+          <text x="910" y="446" text-anchor="middle" font-size="14.5" font-weight="700" fill="#825314">Original SRAM cells do not calculate by themselves</text>
+          <text x="910" y="472" text-anchor="middle" font-size="13.5" fill="#52606D">SRAM cells only hold bits.</text>
+          <text x="910" y="502" text-anchor="middle" font-size="14" font-weight="700" fill="#2E7D82">PolymorPIC adds hardware to the cache design.</text>
+        </g>
+      </g>
+
+      <!-- ==================== SCENES 3, 4, 5 (25 - 70s) ==================== -->
+      <g id="g-scene345" opacity="0">
+        <!-- On-Chip Outer Container -->
+        <rect x="44" y="84" width="1192" height="516" rx="14" fill="#ECEFF3" stroke="#9FB3C8" stroke-width="2" />
+        <text x="70" y="114" font-size="15" font-weight="700" fill="#334E68">On-Chip Architecture Cutaway</text>
+
+        <!-- CPU (Top Left) -->
+        <rect x="70" y="136" width="215" height="112" rx="10" fill="#DCE7F2" stroke="#3B6E9C" stroke-width="2" />
+        <text x="177" y="175" text-anchor="middle" font-size="19" font-weight="700" fill="#1F4568">CPU</text>
+        <text x="177" y="202" text-anchor="middle" font-size="13" fill="#334E68">Runs software</text>
+        <text x="177" y="222" text-anchor="middle" font-size="13" font-weight="600" fill="#3B6E9C">Sends command</text>
+
+        <!-- Control Unit (Middle Left) -->
+        <rect id="s3-ctrl-box" x="70" y="308" width="215" height="190" rx="10" fill="#E9E4F2" stroke="#67568C" stroke-width="2" />
+        <text x="177" y="346" text-anchor="middle" font-size="18" font-weight="700" fill="#453666">Control Unit</text>
+        <text x="177" y="374" text-anchor="middle" font-size="13" fill="#514075">• Receives CPU command</text>
+        <text x="177" y="398" text-anchor="middle" font-size="13" fill="#514075">• Selects PIC portion</text>
+        <text x="177" y="422" text-anchor="middle" font-size="13" fill="#514075">• Directs the engine</text>
+        <rect x="90" y="444" width="175" height="36" rx="6" fill="#FFFFFF" stroke="#B7A8D6" stroke-width="1.2" />
+        <text x="177" y="467" text-anchor="middle" font-size="12.5" font-weight="700" fill="#453666">Directs work (no math)</text>
+
+        <!-- Command Arrow: CPU -> Control Unit -->
+        <line id="s3-cmd-arrow" x1="177" y1="248" x2="177" y2="300" stroke="#67568C" stroke-width="3" marker-end="url(#arrow-indigo)" />
+        <rect x="190" y="261" width="84" height="24" rx="5" fill="#FFFFFF" stroke="#C5B9DC" stroke-width="1" />
+        <text x="232" y="277" text-anchor="middle" font-size="12" font-weight="600" fill="#453666">Command</text>
+
+        <!-- On-Chip Cache Bank Box -->
+        <rect x="320" y="136" width="890" height="444" rx="12" fill="#F8FAFC" stroke="#829AB1" stroke-width="2" />
+        <text x="344" y="166" font-size="16" font-weight="700" fill="#334E68">On-Chip Cache Bank (SRAM Arrays + Added Hardware)</text>
+
+        <!-- Normal CPU Caching Portion -->
+        <rect id="s3-norm-box" x="344" y="186" width="310" height="205" rx="10" fill="#E5ECE9" stroke="#4E7A66" stroke-width="2" />
+        <text x="499" y="216" text-anchor="middle" font-size="16" font-weight="700" fill="#2F5443">Normal CPU Caching</text>
+        <text x="499" y="238" text-anchor="middle" font-size="12.5" fill="#4E7A66">SRAM Arrays (CPU accesses)</text>
+        <rect x="368" y="256" width="122" height="106" rx="7" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.4" />
+        <rect x="508" y="256" width="122" height="106" rx="7" fill="#FFFFFF" stroke="#88AD9C" stroke-width="1.4" />
+        <text x="429" y="314" text-anchor="middle" font-size="13" fill="#4E7A66">SRAM Array</text>
+        <text x="569" y="314" text-anchor="middle" font-size="13" fill="#4E7A66">SRAM Array</text>
+
+        <!-- Trade-off badge in Scene 5 -->
+        <g id="s5-tradeoff-cpu" opacity="0">
+          <rect x="358" y="408" width="282" height="74" rx="8" fill="#E5ECE9" stroke="#4E7A66" stroke-width="1.5" />
+          <text x="499" y="438" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2F5443">Ordinary CPU caching continues</text>
+          <text x="499" y="460" text-anchor="middle" font-size="12.5" fill="#4E7A66">only in the unassigned SRAM portion</text>
+        </g>
+
+        <!-- PIC Portion SRAM Arrays -->
+        <rect id="s3-pic-box" x="688" y="186" width="498" height="205" rx="10" fill="#F6ECD9" stroke="#B57C2E" stroke-width="2" />
+        <text x="937" y="216" text-anchor="middle" font-size="17" font-weight="700" fill="#7C5114">PIC Portion — Cache SRAM Arrays</text>
+
+        <!-- Control Unit -> Select PIC Portion -->
+        <path id="s3-sel-arrow" d="M 285 352 L 308 352 L 308 172 L 732 172 L 732 184" fill="none" stroke="#67568C" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-indigo)" />
+        <rect x="480" y="156" width="152" height="22" rx="5" fill="#FFFFFF" stroke="#C5B9DC" stroke-width="1" />
+        <text x="556" y="171" text-anchor="middle" font-size="12" font-weight="600" fill="#453666">Selects PIC portion</text>
+
+        <!-- Control Unit -> Engine -->
+        <path id="s3-eng-arrow" d="M 285 456 L 308 456 L 308 518 L 680 518" fill="none" stroke="#67568C" stroke-width="2.5" marker-end="url(#arrow-indigo)" />
+        <rect x="432" y="504" width="158" height="24" rx="5" fill="#FFFFFF" stroke="#C5B9DC" stroke-width="1" />
+        <text x="511" y="520" text-anchor="middle" font-size="12" font-weight="600" fill="#453666">Coordinates engine</text>
+
+        <!-- Short Local Connections (SRAM -> Engine beneath) -->
+        <g id="local-wires">
+          <line x1="765" y1="391" x2="765" y2="432" stroke="#2E7D82" stroke-width="3" marker-end="url(#arrow-teal)" />
+          <line x1="880" y1="391" x2="880" y2="432" stroke="#2E7D82" stroke-width="3" marker-end="url(#arrow-teal)" />
+          <line x1="995" y1="391" x2="995" y2="432" stroke="#2E7D82" stroke-width="3" marker-end="url(#arrow-teal)" />
+          <line x1="1110" y1="391" x2="1110" y2="432" stroke="#2E7D82" stroke-width="3" marker-end="url(#arrow-teal)" />
+          <rect x="812" y="399" width="250" height="24" rx="5" fill="#FFFFFF" stroke="#99C7C9" stroke-width="1.2" />
+          <text x="937" y="415" text-anchor="middle" font-size="12" font-weight="700" fill="#235F63">Short local connection (near memory)</text>
+        </g>
+
+        <!-- Added Arithmetic Hardware (Beneath SRAM Arrays) -->
+        <g id="s3-engine-group" opacity="0">
+          <rect x="688" y="438" width="498" height="126" rx="10" fill="#DDF0F0" stroke="#2E7D82" stroke-width="2.5" />
+          <text x="937" y="466" text-anchor="middle" font-size="17" font-weight="700" fill="#1B565A">added arithmetic hardware</text>
+          <text id="engine-subtitle" x="937" y="488" text-anchor="middle" font-size="13.5" fill="#2E7D82">Bit-Serial Processing Engine (performs arithmetic)</text>
+          <rect id="engine-calc-box" x="716" y="498" width="442" height="52" rx="7" fill="#FFFFFF" stroke="#85C1C4" stroke-width="1.4" />
+          <text id="engine-calc-text" x="937" y="529" text-anchor="middle" font-size="16" font-weight="700" fill="#1B565A">Ready for bit-serial computation</text>
+        </g>
+
+        <!-- Scene 3 Placeholder inside PIC SRAM -->
+        <g id="s3-pic-cells">
+          <rect x="716" y="238" width="208" height="128" rx="8" fill="#FFFFFF" stroke="#D5A662" stroke-width="1.5" />
+          <rect x="950" y="238" width="208" height="128" rx="8" fill="#FFFFFF" stroke="#D5A662" stroke-width="1.5" />
+          <text x="820" y="296" text-anchor="middle" font-size="14" font-weight="600" fill="#825314">SRAM Array (PIC Mode)</text>
+          <text x="820" y="318" text-anchor="middle" font-size="12.5" fill="#9C6B24">Holds weights &amp; inputs</text>
+          <text x="1054" y="296" text-anchor="middle" font-size="14" font-weight="600" fill="#825314">SRAM Array (PIC Mode)</text>
+          <text x="1054" y="318" text-anchor="middle" font-size="12.5" fill="#9C6B24">Holds weights &amp; inputs</text>
+        </g>
+
+        <!-- Scene 4 Content inside PIC SRAM (Weights 2,3 and Inputs 4,5) -->
+        <g id="s4-pic-data" opacity="0">
+          <!-- Four storage cells -->
+          <rect x="708" y="232" width="108" height="118" rx="7" fill="#FFFFFF" stroke="#D5A662" stroke-width="1.5" />
+          <text x="762" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5114">Weight 1</text>
+          <text x="762" y="292" text-anchor="middle" font-size="24" font-weight="800" fill="#1F2933">2</text>
+          <text x="762" y="324" text-anchor="middle" font-size="14" font-family="monospace" font-weight="700" fill="#825314">0010</text>
+
+          <rect x="826" y="232" width="108" height="118" rx="7" fill="#FFFFFF" stroke="#D5A662" stroke-width="1.5" />
+          <text x="880" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5114">Input 1</text>
+          <text x="880" y="292" text-anchor="middle" font-size="24" font-weight="800" fill="#1F2933">4</text>
+          <g id="in1-bits" font-family="monospace" font-size="15" font-weight="700">
+            <text id="x1-b3" x="854" y="324" text-anchor="middle" fill="#825314">0</text>
+            <text id="x1-b2" x="871" y="324" text-anchor="middle" fill="#825314">1</text>
+            <text id="x1-b1" x="888" y="324" text-anchor="middle" fill="#825314">0</text>
+            <text id="x1-b0" x="905" y="324" text-anchor="middle" fill="#825314">0</text>
+          </g>
+
+          <rect x="944" y="232" width="108" height="118" rx="7" fill="#FFFFFF" stroke="#D5A662" stroke-width="1.5" />
+          <text x="998" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5114">Weight 2</text>
+          <text x="998" y="292" text-anchor="middle" font-size="24" font-weight="800" fill="#1F2933">3</text>
+          <text x="998" y="324" text-anchor="middle" font-size="14" font-family="monospace" font-weight="700" fill="#825314">0011</text>
+
+          <rect x="1062" y="232" width="108" height="118" rx="7" fill="#FFFFFF" stroke="#D5A662" stroke-width="1.5" />
+          <text x="1116" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5114">Input 2</text>
+          <text x="1116" y="292" text-anchor="middle" font-size="24" font-weight="800" fill="#1F2933">5</text>
+          <g id="in2-bits" font-family="monospace" font-size="15" font-weight="700">
+            <text id="x2-b3" x="1090" y="324" text-anchor="middle" fill="#825314">0</text>
+            <text id="x2-b2" x="1107" y="324" text-anchor="middle" fill="#825314">1</text>
+            <text id="x2-b1" x="1124" y="324" text-anchor="middle" fill="#825314">0</text>
+            <text id="x2-b0" x="1141" y="324" text-anchor="middle" fill="#825314">1</text>
+          </g>
+
+          <text x="937" y="376" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5114">Values remain stored in the cache's PIC portion while the engine works nearby</text>
+        </g>
+
+        <!-- Exact Label: bit-serial: process bits over multiple steps -->
+        <g id="s4-step-panel" opacity="0">
+          <rect x="344" y="404" width="310" height="92" rx="8" fill="#FFFFFF" stroke="#2E7D82" stroke-width="1.8" />
+          <text x="499" y="428" text-anchor="middle" font-size="13" font-weight="700" fill="#1B565A">bit-serial: process bits over multiple steps</text>
+          <text id="s4-step-detail" x="499" y="454" text-anchor="middle" font-size="13.5" font-weight="600" fill="#334E68">Step 1 of 4: Bit 0 (×1)</text>
+          <text id="s4-accum" x="499" y="480" text-anchor="middle" font-size="15" font-weight="800" fill="#2E7D82">Partial Result = 0</text>
+        </g>
+
+        <!-- Animated Bit Pulses traveling down short local wires -->
+        <g id="s4-bit-pulses" opacity="0">
+          <circle id="pulse-x1" cx="880" cy="400" r="11" fill="#2E7D82" />
+          <text id="pulse-x1-txt" x="880" y="405" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">0</text>
+          <circle id="pulse-x2" cx="1110" cy="400" r="11" fill="#2E7D82" />
+          <text id="pulse-x2-txt" x="1110" y="405" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">1</text>
+        </g>
+
+        <!-- Scene 5 PIC Result & Trade-off Banner -->
+        <g id="s5-pic-result" opacity="0">
+          <rect x="716" y="232" width="442" height="72" rx="8" fill="#FFFFFF" stroke="#2E7D82" stroke-width="2" />
+          <text x="937" y="262" text-anchor="middle" font-size="17" font-weight="800" fill="#1B565A">Result Stored: 23</text>
+          <text x="937" y="286" text-anchor="middle" font-size="13.5" fill="#2E7D82">Available for the next neural-network operation</text>
+
+          <rect x="716" y="316" width="442" height="58" rx="8" fill="#FFF4E5" stroke="#B57C2E" stroke-width="1.6" />
+          <text x="937" y="341" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5114">Trade-off: SRAM assigned to PIC is temporarily</text>
+          <text x="937" y="361" text-anchor="middle" font-size="13" font-weight="700" fill="#7C5114">unavailable for ordinary CPU caching</text>
+
+          <!-- Upward result arrow -->
+          <line x1="937" y1="436" x2="937" y2="386" stroke="#B57C2E" stroke-width="3" marker-end="url(#arrow-amber)" />
+        </g>
+
+        <!-- Scene 5 Summary Overlay -->
+        <g id="s5-summary" opacity="0">
+          <rect x="170" y="514" width="940" height="56" rx="10" fill="#1B565A" />
+          <text x="640" y="548" text-anchor="middle" font-size="18.5" font-weight="700" fill="#FFFFFF">
+            Reuse cache SRAM + add nearby processing hardware = less data movement.
+          </text>
+        </g>
+      </g>
+
+      <!-- Bottom Voiceover Caption Bar -->
+      <rect x="0" y="616" width="1280" height="104" fill="#FFFFFF" />
+      <line x1="0" y1="616" x2="1280" y2="616" stroke="#D9E2EC" stroke-width="1.5" />
+      <text id="caption-line1" x="640" y="656" text-anchor="middle" font-size="18" font-weight="600" fill="#1F2933"></text>
+      <text id="caption-line2" x="640" y="684" text-anchor="middle" font-size="18" font-weight="600" fill="#1F2933"></text>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <button id="btn-play" class="primary">Play</button>
+    <button id="btn-restart">Restart</button>
+    <input id="scrubber" type="range" min="0" max="70" step="0.05" value="0" />
+    <span class="time-readout" id="time-readout">00:00 / 01:10</span>
+    <label class="voice-toggle">
+      <input type="checkbox" id="chk-voice" />
+      Browser voiceover (speech synthesis)
+    </label>
+  </div>
+</div>
+
+
+<section class="audio-dock" aria-label="Narrated paper read-through">
+ <div class="audio-title"><span class="audio-kicker">LISTEN WITH THE VISUAL DISCUSSION</span><strong>Paper read-through in section order</strong><span class="audio-note">Browser speech reads the paper’s discussion in order, skipping author names, page numbers, and references. Equations are explained in spoken language; their notation stays on screen. Choose a voice and speed below.</span></div>
+ <div class="audio-buttons"><button class="audio-primary" id="read-all">Read the paper in order</button><button id="read-current">Read this section</button><button id="pause-audio">Pause</button><button id="stop-audio">Stop</button><label>Voice <select id="voice-choice" aria-label="Speech voice"><option>Loading voices…</option></select></label><label>Speed <select id="speed-choice" aria-label="Speech speed"><option value="0.82">Slow</option><option value="0.94" selected>Steady</option><option value="1.05">Faster</option></select></label><span id="audio-status" role="status" aria-live="polite">Choose a read-through or read the selected section.</span></div>
+</section>
+<main class="paper-guide" aria-label="PolymorPIC paper walkthrough">
+  <header class="guide-head">
+    <div class="guide-kicker">Paper discussion · MICRO 2025 · 16 pages</div>
+    <h1>PolymorPIC, from the paper’s problem to its evidence</h1>
+    <p>This walkthrough follows the paper’s order. Start with the short animation, then use the chapters to unpack the equations, cache layout, hardware, software interface, coherence mechanisms, scheduling, and evaluation. The diagrams below are teaching redraws of the paper’s figures and tables.</p>
+  </header>
+
+  <div class="guide-layout">
+    <nav class="guide-nav" role="tablist" aria-label="Paper chapters">
+      <button id="guide-tab-intro" type="button" role="tab" aria-selected="true" aria-controls="guide-intro" data-guide-tab="guide-intro"><small>Start here</small>Paper question & contribution</button>
+      <button id="guide-tab-background" type="button" role="tab" aria-selected="false" aria-controls="guide-background" data-guide-tab="guide-background"><small>Section 2</small>Math and cache basics</button>
+      <button id="guide-tab-motivation" type="button" role="tab" aria-selected="false" aria-controls="guide-motivation" data-guide-tab="guide-motivation"><small>Section 3</small>Why this design</button>
+      <button id="guide-tab-system" type="button" role="tab" aria-selected="false" aria-controls="guide-system" data-guide-tab="guide-system"><small>Section 4</small>Processor, cache, software</button>
+      <button id="guide-tab-coherence" type="button" role="tab" aria-selected="false" aria-controls="guide-coherence" data-guide-tab="guide-coherence"><small>Section 5</small>Safe mode switching</button>
+      <button id="guide-tab-compute" type="button" role="tab" aria-selected="false" aria-controls="guide-compute" data-guide-tab="guide-compute"><small>Section 6</small>Inside the computation</button>
+      <button id="guide-tab-evaluation" type="button" role="tab" aria-selected="false" aria-controls="guide-evaluation" data-guide-tab="guide-evaluation"><small>Section 7</small>Experiments and results</button>
+      <button id="guide-tab-related" type="button" role="tab" aria-selected="false" aria-controls="guide-related" data-guide-tab="guide-related"><small>Sections 8–9</small>Prior work and conclusion</button>
+      <button id="guide-tab-glossary" type="button" role="tab" aria-selected="false" aria-controls="guide-glossary" data-guide-tab="guide-glossary"><small>Reading aid</small>Glossary and symbols</button>
+    </nav>
+
+    <section class="guide-panel" id="guide-intro" role="tabpanel" aria-labelledby="guide-tab-intro">
+      <div class="guide-label">Abstract and Section 1 · Introduction</div>
+      <h2>What problem are the authors solving?</h2>
+      <p>Neural networks repeatedly perform <strong>matrix multiplication</strong>. A conventional processor can do it, but it may spend substantial time and energy moving weights and activations between storage and arithmetic hardware. A separate neural processing unit (NPU) accelerates the math, but needs its own processing elements and buffers. Those components add chip area and do little for ordinary non-AI programs.</p>
+      <p>PolymorPIC asks whether part of the processor’s existing last-level cache can be assigned to neural-network computation. The authors add processing hardware to the cache design and build the controls and software interface needed to use it while the processor continues running.</p>
+      <svg class="guide-svg" viewBox="0 0 920 270" role="img" aria-label="Comparison of ordinary processor with separate NPU and PolymorPIC using cache SRAM">
+        <defs><marker id="g-arrow-a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#59799b"/></marker><marker id="g-arrow-b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#2e7d82"/></marker></defs>
+        <rect x="18" y="18" width="425" height="230" rx="12" fill="#eef3f8" stroke="#9fb3c8"/><text x="38" y="48" font-size="16" font-weight="700" fill="#193b70">Separate NPU approach (Fig. 1b)</text>
+        <rect x="42" y="76" width="120" height="58" rx="8" fill="#dce7f2" stroke="#3b6e9c"/><text x="102" y="110" text-anchor="middle" font-size="15" fill="#193b70">Processor</text>
+        <rect x="195" y="76" width="90" height="58" rx="8" fill="#e5ece9" stroke="#4e7a66"/><text x="240" y="110" text-anchor="middle" font-size="14" fill="#2f5443">Cache</text>
+        <rect x="322" y="76" width="96" height="58" rx="8" fill="#f7e3df" stroke="#b45646"/><text x="370" y="101" text-anchor="middle" font-size="13" fill="#7d3225">NPU +</text><text x="370" y="119" text-anchor="middle" font-size="13" fill="#7d3225">buffers</text>
+        <path d="M285 105H317" stroke="#b45646" stroke-width="3" marker-end="url(#g-arrow-a)"/><text x="302" y="158" text-anchor="middle" font-size="11" fill="#7d3225">data moves</text>
+        <text x="42" y="202" font-size="13" fill="#52606d">Dedicated compute can be fast,</text><text x="42" y="222" font-size="13" fill="#52606d">but adds area and data buffers.</text>
+        <rect x="477" y="18" width="425" height="230" rx="12" fill="#eef3f8" stroke="#9fb3c8"/><text x="497" y="48" font-size="16" font-weight="700" fill="#193b70">PolymorPIC approach (Fig. 1c)</text>
+        <rect x="502" y="76" width="120" height="58" rx="8" fill="#dce7f2" stroke="#3b6e9c"/><text x="562" y="110" text-anchor="middle" font-size="15" fill="#193b70">Processor</text>
+        <rect x="656" y="76" width="217" height="58" rx="8" fill="#e5ece9" stroke="#4e7a66"/><text x="764" y="101" text-anchor="middle" font-size="14" fill="#2f5443">LLC SRAM</text><text x="764" y="121" text-anchor="middle" font-size="12" fill="#2e7d82">selected arrays + added compute</text>
+        <path d="M622 105H650" stroke="#2e7d82" stroke-width="3" marker-end="url(#g-arrow-b)"/>
+        <text x="502" y="181" font-size="13" fill="#52606d">Reuse cache storage for data and computation;</text><text x="502" y="201" font-size="13" fill="#52606d">some cache capacity is assigned to PIC while active.</text>
+      </svg>
+      <p class="caption">Figure redraw: the paper’s Fig. 1 contrasts an SoC with a separate NPU against an SoC that uses part of its LLC for processing-in-cache.</p>
+      <h3>The paper’s four connected contributions</h3>
+      <ol>
+        <li><strong>Architecture:</strong> homogeneous memory arrays (HMAs) can serve as cache, buffers, or compute units, using standard memory-compiler SRAM arrays.</li>
+        <li><strong>Coherence:</strong> direct cache flush (DCF) helps allocate cache ways; PIC array isolation (PAI) keeps PIC data from being replaced by normal processor cache traffic.</li>
+        <li><strong>Scheduling:</strong> the authors map tiled, bit-serial matrix multiplication onto the HMA and compare data reuse strategies.</li>
+        <li><strong>System demonstration:</strong> they integrate the design into a RISC-V SoC, run it on an FPGA with Linux, and evaluate area, energy, latency, and concurrent CPU work.</li>
+      </ol>
+      <div class="guide-caution"><strong>How to read the headline results:</strong> the paper reports very large energy-efficiency gains over the general-purpose CPU baseline. That is one comparison. It also compares PolymorPIC with other PIC designs and Gemmini; those results and absolute throughput tell a more complete story in Section 7.</div>
+      <details class="guide-detail"><summary>What “full-stack” means in this paper</summary><p>The contribution spans several layers: RTL hardware in the cache, cache-management/coherence logic, custom processor instructions, C software functions, matrix scheduling, simulator evaluation, and FPGA operation with an OS. The phrase does not mean that this system is a production device or a general-purpose LLM accelerator.</p></details>
+    </section>
+
+    <section class="guide-panel" id="guide-background" role="tabpanel" aria-labelledby="guide-tab-background" hidden>
+      <div class="guide-label">Section 2 · Background</div>
+      <h2>First understand the math and the cache</h2>
+      <h3>2.1 Neural-network inference as matrix multiplication</h3>
+      <p>A layer combines an <strong>input activation matrix</strong> <span class="eq">L</span> with a <strong>weight matrix</strong> <span class="eq">R</span> to produce an output matrix <span class="eq">P</span>. If <span class="eq">L</span> is <span class="eq">m × k</span> and <span class="eq">R</span> is <span class="eq">k × n</span>, then <span class="eq">P=L×R</span> has shape <span class="eq">m × n</span>. A single output is a sum of pairwise products; a neural-network layer performs this pattern many times.
+      <div class="equation" data-spoken="Matrix multiplication is decomposed by binary bit position. The hardware multiplies each pair of left and right bit planes, weights the partial products by their place values, and adds them to reconstruct the result. For binary planes, multiplication becomes bitwise AND followed by population count; shifts and additions restore the numeric place values.">P = L × R = Σ<sub>r=0</sub><sup>N<sub>L</sub>−1</sup> Σ<sub>s=0</sub><sup>N<sub>R</sub>−1</sup> 2<sup>r+s</sup> · ( L<sup>[r]</sup> × R<sup>[s]</sup> )</div>
+      <p>Here <span class="eq">L[r]</span> and <span class="eq">R[s]</span> are binary matrices containing one bit position from every matrix value. The equation says: multiply the bit planes, scale each plane-pair by its place value, then add the partial results. The bit-plane multiplication can be built from bitwise AND and population count; shift and addition restore the original numeric place values. This lets the hardware support different operand bit widths.</p>
+      <details class="guide-detail"><summary>What changes for signed integers?</summary><p>The paper says signed/unsigned variants are supported. For signed integer bit-serial multiplication, it describes inverting the shifted binary result and adding one to perform the two’s-complement conversion.</p></details>
+      <h4>The paper’s 2-bit matrix example (Eq. 2)</h4>
+      <div class="visual-state" aria-live="polite"><div id="bitplane-display"><strong>Original matrices</strong><div class="equation" data-spoken="This small example multiplies the two-by-two matrix with rows one, zero and zero, three by the matrix with rows zero, two and one, zero. The result has rows zero, two and three, zero. The example shows how the paper decomposes multi-bit values into bit planes and recombines their products.">L = [[1, 0], [0, 3]] &nbsp; × &nbsp; R = [[0, 2], [1, 0]] &nbsp; = &nbsp; P = [[0, 2], [3, 0]]</div><p>Each 2-bit value is split into its bit-0 and bit-1 matrix. For example, 3 = 2×1 + 1×1. The partial products of the bit matrices are shifted and added to recover P.</p></div>
+        <div class="mini-controls" aria-label="Inspect the matrix decomposition"><button type="button" data-plane="original" aria-pressed="true">Matrices</button><button type="button" data-plane="plane0" aria-pressed="false">Bit 0 planes</button><button type="button" data-plane="plane1" aria-pressed="false">Bit 1 planes</button><button type="button" data-plane="sum" aria-pressed="false">Combine partials</button></div></div>
+      <p class="caption">This is the paper’s own 2-bit example, not the scalar 2×4+3×5 example in the one-minute animation. That scalar is only a simpler teaching aid.</p>
+      <details class="guide-detail"><summary>Why quantization matters</summary><p>Quantization represents model values with lower-precision integers. Smaller bit widths can reduce computation and data storage, but model accuracy can change. The paper evaluates several bit precisions and reports accuracy separately in Table 3.</p></details>
+      <h3>2.2 What the last-level cache is, and why “way” matters</h3>
+      <p>The LLC is the large on-chip cache at the end of the cache hierarchy. It is divided into <strong>sets</strong>; each set has multiple <strong>ways</strong>, giving a memory block several possible places to reside. The paper’s reference BOOM-S LLC is 1 MB, 16-way, with 1,024 sets and four banks. Each 64-byte cache block is interleaved as four 16-byte pieces across the banks.</p>
+      <div class="guide-label">One reference LLC · 16 ways</div>
+      <div class="way-map" role="img" aria-label="Way zero is reserved for CPU cache; ways one through fifteen are PIC-capable"><div class="way">W0<br>CPU</div><div class="way pic-capable">W1</div><div class="way pic-capable">W2</div><div class="way pic-capable">W3</div><div class="way pic-capable">W4</div><div class="way pic-capable">W5</div><div class="way pic-capable">W6</div><div class="way pic-capable">W7</div><div class="way pic-capable">W8</div><div class="way pic-capable">W9</div><div class="way pic-capable">W10</div><div class="way pic-capable">W11</div><div class="way pic-capable">W12</div><div class="way pic-capable">W13</div><div class="way pic-capable">W14</div><div class="way pic-capable">W15</div></div>
+      <p class="caption">The reference BOOM-S setup reserves way 0 for ordinary processor use; ways 1–15 can be switched to PIC. The actual amount assigned can vary at runtime. W0/W1… are not separate chips; they are logical cache ways backed by SRAM arrays.</p>
+      <p>The paper’s physical organization groups each way across all sets, then distributes the cache-line pieces over four banks. This makes it practical to assign a whole way’s storage to PIC. The design keeps at least one normal way so the CPU’s 16 KB instruction cache plus 16 KB data cache remain included in the LLC. <strong>Inclusion</strong> means data present in the private L1 caches must also be represented in the LLC; when an LLC copy is evicted or invalidated, upper-cache copies must be handled too.</p>
+      <details class="guide-detail"><summary>What Eq. 3 adds: tiling</summary><p>Large matrices do not fit in one HMA tile. The paper partitions them into smaller tiles. For output tile <span class="eq">Pᵢⱼ</span>, it accumulates products <span class="eq">Lᵢₖ × Rₖⱼ</span> over all matching <span class="eq">k</span> tiles. This is the same matrix multiplication, broken into blocks that fit the hardware.</p><div class="equation" data-spoken="For a tiled matrix product, each output block is the sum of products between matching left and right input blocks across the reduction dimension. This is the familiar matrix multiply rule applied to smaller tiles that fit inside the cache arrays.">Pᵢⱼ = Σ<sub>k</sub> Lᵢₖ × Rₖⱼ</div></details>
+    </section>
+
+    <section class="guide-panel" id="guide-motivation" role="tabpanel" aria-labelledby="guide-tab-motivation" hidden>
+      <div class="guide-label">Section 3 · Motivation</div>
+      <h2>Why not just add a conventional accelerator?</h2>
+      <p>Section 3 develops the design rationale in stages. The authors first quantify the area problem, then identify design and system gaps in prior PIC work, and finally explain why PolymorPIC needs its own HMA schedule.</p>
+      <h3>3.1 NPU area grows faster than the throughput gain</h3>
+      <p>In the paper’s 22 nm comparison, one systolic-array NPU configuration uses 0.81 mm², about 4.7× the processor-core area. Figure 3 scales the processing-element array from 4×4 to 20×20 and shows that adding more PEs also requires proportionally larger buffers; area rises faster than throughput. A dedicated NPU also remains unused for non-AI tasks.</p>
+      <svg class="guide-svg" viewBox="0 0 820 210" role="img" aria-label="Conceptual restatement of Figure 3: throughput grows more slowly than area as systolic array PE count increases">
+        <rect x="20" y="18" width="780" height="170" rx="10" fill="#f8fafc" stroke="#dbe3ea"/><text x="42" y="47" font-size="15" font-weight="700" fill="#193b70">Figure 3 takeaway · adding PEs adds buffers too</text>
+        <line x1="100" y1="150" x2="730" y2="150" stroke="#9fb3c8"/><line x1="100" y1="70" x2="100" y2="150" stroke="#9fb3c8"/>
+        <path d="M100 143 C260 135 420 118 700 90" fill="none" stroke="#2e7d82" stroke-width="4"/><path d="M100 143 C260 127 420 90 700 58" fill="none" stroke="#b45646" stroke-width="4"/>
+        <text x="710" y="88" font-size="12" fill="#2e7d82">throughput</text><text x="710" y="56" font-size="12" fill="#9c4738">area</text>
+        <text x="100" y="174" font-size="11" fill="#52606d">4×4 PEs</text><text x="650" y="174" font-size="11" fill="#52606d">20×20 PEs</text><text x="42" y="110" transform="rotate(-90 42 110)" font-size="11" fill="#52606d">normalized growth</text>
+      </svg>
+      <p class="caption">Schematic reading of Fig. 3, not a digitized reproduction of its plotted measurements: the paper’s point is the relative scaling trend.</p>
+      <h3>3.2–3.4 The eight problems the design addresses</h3>
+      <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Paper’s challenge</th><th>Why it matters</th><th>PolymorPIC response</th></tr></thead><tbody>
+        <tr><td>1. Large NPU area</td><td>Dedicated compute and buffers consume a large part of a small SoC.</td><td>Reuse cache SRAM and add processing at the arrays.</td></tr>
+        <tr><td>2. No help on non-AI work</td><td>An NPU’s area provides no benefit to ordinary programs.</td><td>Cache arrays remain reusable as cache when PIC is not assigned.</td></tr>
+        <tr><td>3. Custom SRAM cells</td><td>Prior compute SRAM cells can be much larger; the paper cites Neural Cache cells around 3× standard foundry cells.</td><td>Use SRAM arrays generated by a standard memory compiler.</td></tr>
+        <tr><td>4. Dedicated PIM buffers</td><td>The cited COMB-MCM example spends about 40% of total area on dedicated buffers.</td><td>Use the same HMA arrays as cache, compute resources, and global/local buffers.</td></tr>
+        <tr><td>5. Whole-cache allocation</td><td>Allocating everything to PIC prevents normal processor and OS work from continuing.</td><td>Allocate selected ways; reserve normal cache capacity.</td></tr>
+        <tr><td>6. Slow flush for allocation</td><td>A normal address-based flush may search many possible addresses for a cache entry.</td><td>DCF targets cache way/set information directly.</td></tr>
+        <tr><td>7. Processor conflicts during PIC</td><td>Normal cache fills must not overwrite operands or partial sums in PIC ways.</td><td>PAI makes PIC ways invisible to the replacement choice.</td></tr>
+        <tr><td>8. Poor HMA scheduling</td><td>Existing dataflows may underuse this cache-array organization.</td><td>Map tiles to Mat-CU/Mat-SB resources and compare I/WS with OS.</td></tr>
+      </tbody></table></div>
+      <div class="guide-note"><strong>What “processor-safe” means here:</strong> the paper defines it around avoiding fatal processor errors and consistency conflicts when the cache changes modes, while leaving part of the processor system operational. It is a property of their cache/control design and tested setup, not a claim that all possible multiprocessor/OS scenarios are proven.</div>
+    </section>
+
+    <section class="guide-panel" id="guide-system" role="tabpanel" aria-labelledby="guide-tab-system" hidden>
+      <div class="guide-label">Section 4 · System</div>
+      <h2>How a software request reaches the cache hardware</h2>
+      <p>The paper integrates the PIC logic into the LLC of a Chipyard-generated RISC-V system. The processor can be Rocket (in-order) or BOOM (out-of-order). In the reference BOOM-S system, the LLC is a 1 MB L2 cache with 16 ways and four banks. L1 remains a normal cache; only the LLC supports PIC.</p>
+      <svg class="guide-svg" viewBox="0 0 960 330" role="img" aria-label="PolymorPIC system diagram with core, RoCC, buses, scheduler, cache controller, PIC data modules, memory and HMA bank">
+        <defs><marker id="sys-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#59799b"/></marker></defs>
+        <rect x="18" y="24" width="250" height="276" rx="12" fill="#edf3f8" stroke="#9fb3c8"/><text x="36" y="50" font-size="15" font-weight="700" fill="#193b70">CoreTile</text>
+        <rect x="42" y="76" width="82" height="45" rx="7" fill="#dce7f2" stroke="#3b6e9c"/><text x="83" y="104" text-anchor="middle" font-size="13">CPU</text>
+        <rect x="154" y="76" width="82" height="45" rx="7" fill="#e5ece9" stroke="#4e7a66"/><text x="195" y="104" text-anchor="middle" font-size="12">L1 I/D</text>
+        <rect x="42" y="151" width="82" height="48" rx="7" fill="#e9e4f2" stroke="#67568c"/><text x="83" y="171" text-anchor="middle" font-size="11">RoCC</text><text x="83" y="188" text-anchor="middle" font-size="10">custom instr.</text>
+        <rect x="154" y="151" width="82" height="48" rx="7" fill="#e9e4f2" stroke="#67568c"/><text x="195" y="171" text-anchor="middle" font-size="11">PTW</text><text x="195" y="188" text-anchor="middle" font-size="10">virtual → physical</text>
+        <text x="47" y="236" font-size="11" fill="#52606d">TileBus inside the core tile</text><text x="47" y="258" font-size="11" fill="#52606d">SystemBus connects SoC blocks</text>
+        <rect x="310" y="52" width="125" height="220" rx="12" fill="#f0f4f8" stroke="#9fb3c8"/><text x="372" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#193b70">SystemBus</text><text x="372" y="105" text-anchor="middle" font-size="11">TileLink</text><text x="372" y="141" text-anchor="middle" font-size="11">instruction</text><text x="372" y="158" text-anchor="middle" font-size="11">+ data paths</text>
+        <rect x="474" y="24" width="466" height="276" rx="12" fill="#eef3f8" stroke="#9fb3c8"/><text x="494" y="50" font-size="15" font-weight="700" fill="#193b70">PIC-LLC</text>
+        <rect x="500" y="76" width="195" height="72" rx="8" fill="#e9e4f2" stroke="#67568c"/><text x="598" y="102" text-anchor="middle" font-size="12" font-weight="700">PIC scheduler</text><text x="598" y="123" text-anchor="middle" font-size="10">switch control + task schedule</text>
+        <rect x="718" y="76" width="196" height="72" rx="8" fill="#e9e4f2" stroke="#67568c"/><text x="816" y="102" text-anchor="middle" font-size="12" font-weight="700">Data modules</text><text x="816" y="123" text-anchor="middle" font-size="10">DMA · P2S · im2col · accumulator</text>
+        <rect x="500" y="174" width="195" height="92" rx="8" fill="#e5ece9" stroke="#4e7a66"/><text x="598" y="198" text-anchor="middle" font-size="12" font-weight="700">Cache controller</text><text x="598" y="218" text-anchor="middle" font-size="10">MESI · directory · MSHR</text><text x="598" y="239" text-anchor="middle" font-size="10">mode/coherence changes</text>
+        <rect x="718" y="174" width="196" height="92" rx="8" fill="#f6ecd9" stroke="#b57c2e"/><text x="816" y="198" text-anchor="middle" font-size="12" font-weight="700">Four cache banks</text><text x="816" y="218" text-anchor="middle" font-size="10">SRAM Mats: cache, buffer, or compute</text><text x="816" y="239" text-anchor="middle" font-size="10">selected ways enter PIC mode</text>
+        <path d="M268 175H304" stroke="#67568c" stroke-width="2.5" marker-end="url(#sys-arrow)"/><path d="M435 126H468" stroke="#67568c" stroke-width="2.5" marker-end="url(#sys-arrow)"/><path d="M435 206H468" stroke="#2e7d82" stroke-width="2.5" marker-end="url(#sys-arrow)"/><path d="M695 112H712" stroke="#67568c" stroke-width="2" marker-end="url(#sys-arrow)"/><path d="M695 220H712" stroke="#2e7d82" stroke-width="2" marker-end="url(#sys-arrow)"/>
+        <text x="287" y="160" text-anchor="middle" font-size="9" fill="#67568c">commands</text><text x="451" y="193" text-anchor="middle" font-size="9" fill="#2e7d82">data</text>
+      </svg>
+      <p class="caption">Redrawn from Fig. 6. Command path: CPU → RoCC → SystemBus/MMIO → PIC scheduler. Data path: LLC controller and banks use the ordinary cache/memory path for PIC loads and stores.</p>
+      <h3>Custom instructions and the C programming interface</h3>
+      <p>Figure 7 shows four R-type custom instruction forms: <code>SET_SRC</code>, <code>SET_DST</code>, <code>SET_SIZE</code>, and <code>SET_PARAM</code>. Register fields carry source/destination addresses, matrix dimensions, and parameters; a destination register can receive execution status. The instructions pass through the RoCC co-processor interface and an MMIO address on SystemBus. The C API wraps them in inline assembly so application code does not manipulate the instruction fields directly.</p>
+      <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Function</th><th>Purpose in a program</th><th>Plain-language meaning</th></tr></thead><tbody>
+        <tr><td><code>load</code></td><td>Copy a matrix from off-chip address <code>src_off</code> to LLC/PIC address <code>dest_on</code>.</td><td>Bring a matrix into the chip.</td></tr>
+        <tr><td><code>store</code></td><td>Copy an on-chip matrix to off-chip memory.</td><td>Send a result back out.</td></tr>
+        <tr><td><code>p2s</code></td><td>Split a matrix into bit slices, optionally transposing it.</td><td>Prepare matrix bits in the layout the engine expects.</td></tr>
+        <tr><td><code>im2col</code></td><td>Rearrange convolution input data using filter size, padding, and stride.</td><td>Turn convolution into matrix multiplication input.</td></tr>
+        <tr><td><code>cal</code></td><td>Multiply matrices <code>L</code> and <code>R</code> under a calculation configuration.</td><td>Run the tiled bit-serial computation.</td></tr>
+        <tr><td><code>acc</code></td><td>Accumulate partial rows at selected precision.</td><td>Add partial products into the output.</td></tr>
+        <tr><td><code>switch</code></td><td>Allocate/release LLC levels for PIC or cache mode.</td><td>Change the role of selected cache ways.</td></tr>
+        <tr><td><code>query</code></td><td>Return status for an operation ID.</td><td>Ask whether hardware work is complete and retrieve status.</td></tr>
+      </tbody></table></div>
+      <details class="guide-detail"><summary>How Linux virtual memory is handled</summary><p>Programs use virtual addresses; the hardware accesses physical memory. PolymorPIC asks the core’s page-table walker (PTW) for address translation when DMA handles contiguous memory. The program uses <code>mlockall(MCL_CURRENT | MCL_FUTURE)</code> to lock pages used for bit-serial matrix multiplication, preventing them from being lazily allocated or swapped out while the accelerator is using them.</p></details>
+    </section>
+
+    <section class="guide-panel" id="guide-coherence" role="tabpanel" aria-labelledby="guide-tab-coherence" hidden>
+      <div class="guide-label">Section 5 · Coherence</div>
+      <h2>How does the cache change roles without corrupting data?</h2>
+      <p>Coherence is about keeping copies of data consistent across the LLC and private caches. The paper treats PIC use as three phases: <strong>allocation</strong>, <strong>execution</strong>, and <strong>release</strong>. Each phase has its own protection.</p>
+      <svg class="guide-svg" viewBox="0 0 920 250" role="img" aria-label="Three stages of PolymorPIC mode switch: flush and allocate, isolate during compute, restore cache visibility">
+        <defs><marker id="coh-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#59799b"/></marker></defs>
+        <rect x="20" y="32" width="260" height="170" rx="12" fill="#edf3f8" stroke="#9fb3c8"/><text x="42" y="62" font-size="15" font-weight="700" fill="#193b70">1 · Allocate</text><text x="42" y="96" font-size="13" fill="#334e68">DCF finds the requested</text><text x="42" y="116" font-size="13" fill="#334e68">way/set entries; dirty data</text><text x="42" y="136" font-size="13" fill="#334e68">is written back and copies</text><text x="42" y="156" font-size="13" fill="#334e68">in other caches invalidated.</text><text x="42" y="184" font-size="12" fill="#2e7d82">Cache mode → PIC mode</text>
+        <rect x="330" y="32" width="260" height="170" rx="12" fill="#f6ecd9" stroke="#d5a662"/><text x="352" y="62" font-size="15" font-weight="700" fill="#7c5114">2 · Execute</text><text x="352" y="96" font-size="13" fill="#6d4b19">Operands/partials occupy</text><text x="352" y="116" font-size="13" fill="#6d4b19">PIC ways. PAI marks those</text><text x="352" y="136" font-size="13" fill="#6d4b19">ways unavailable to MESI</text><text x="352" y="156" font-size="13" fill="#6d4b19">replacement/allocation.</text>
+        <rect x="640" y="32" width="260" height="170" rx="12" fill="#e5ece9" stroke="#88ad9c"/><text x="662" y="62" font-size="15" font-weight="700" fill="#2f5443">3 · Release</text><text x="662" y="96" font-size="13" fill="#334e68">After compute, reverse PAI:</text><text x="662" y="116" font-size="13" fill="#334e68">clear the PIC flag and return</text><text x="662" y="136" font-size="13" fill="#334e68">the selected way to ordinary</text><text x="662" y="156" font-size="13" fill="#334e68">cache replacement.</text>
+        <path d="M281 115H322" stroke="#59799b" stroke-width="3" marker-end="url(#coh-arrow)"/><path d="M591 115H632" stroke="#59799b" stroke-width="3" marker-end="url(#coh-arrow)"/>
+      </svg>
+      <h3>Allocation: direct cache flush (DCF)</h3>
+      <p>A naive flush controller accepts memory addresses, not a cache way number. To find whether a particular cache entry exists, the program may have to try many possible addresses. Figure 5 illustrates 16,384 address queries for a 1 GB memory example. DCF adds a switch controller that sends the target <code>(way, set)</code> directly to the directory. It checks the target way across the sets and passes valid entries to the flush controller. Dirty lines are written back; matching copies in L1 or other cores are invalidated.</p>
+      <div class="bar-chart" aria-label="Naive flush versus direct cache flush speedups reported in Figure 20"><div class="bar-row"><span>DCF speedup · 1 GB main memory</span><div class="bar-track"><div class="bar" style="width:28%"></div></div><strong>280× G.M.</strong></div><div class="bar-row"><span>DCF speedup · 4 GB main memory</span><div class="bar-track"><div class="bar alt" style="width:100%"></div></div><strong>1,013× G.M.</strong></div></div>
+      <p class="caption">Figure 20’s geometric-mean speedup of DCF over naive cache flush, across the displayed allocation sizes. DCF’s latency is much less sensitive to total main-memory size.</p>
+      <h3>Execution: PIC array isolation (PAI)</h3>
+      <p>After a flush, the cache controller sees a PIC way as empty. The danger is that a normal CPU cache miss might select that “empty” way as the place to allocate a new line. PAI adds one <code>PIC_mode</code> flag per way to the directory. When set, the MESI controller does not return that way as a replacement victim. The hardware does not need a separate PIC data path merely to prevent the CPU from choosing those ways.</p>
+      <h3>Release: make the way usable again</h3>
+      <p>Once the PIC task finishes, software requests release and the flag is cleared. The paper reports this takes only a few dozen cycles. Way 0 in the reference 1 MB/16-way configuration is processor-only, so a request to allocate it for PIC is rejected.</p>
+      <div class="guide-note"><strong>What DCF does and does not mean:</strong> it avoids searching the full possible address range for each target block. It still checks directory state across the sets in the requested way; it is a directed cache-management operation, not “zero-cost switching.”</div>
+    </section>
+
+    <section class="guide-panel" id="guide-compute" role="tabpanel" aria-labelledby="guide-tab-compute" hidden>
+      <div class="guide-label">Section 6 · BSMM Acceleration and Scheduling</div>
+      <h2>What hardware actually performs the calculation?</h2>
+      <p>PolymorPIC organizes each cache bank into <strong>Mats</strong>. Each Mat contains four SRAM sub-arrays. A Mat can be configured at runtime as either a <strong>Mat-CU</strong> (compute unit) or <strong>Mat-SB</strong> (shared buffer). This is the paper’s concrete meaning of a homogeneous memory array: the arrays use the same basic structure, while their role and nearby logic are configured for the task.</p>
+      <svg class="guide-svg" viewBox="0 0 920 320" role="img" aria-label="HMA Mat with four subarrays, three bit serial MAC lanes, a 64 bit input register, FSM, adder and partial sum buffer">
+        <defs><marker id="mat-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2e7d82"/></marker></defs>
+        <text x="34" y="32" font-size="15" font-weight="700" fill="#193b70">One Mat-CU · four SRAM sub-arrays with nearby digital logic (Fig. 9)</text>
+        <rect x="30" y="56" width="158" height="170" rx="10" fill="#f6ecd9" stroke="#b57c2e"/><text x="109" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#7c5114">Sub-array 0</text><text x="109" y="108" text-anchor="middle" font-size="12">SRAM + partial sums</text><rect x="54" y="131" width="110" height="56" rx="7" fill="#fff" stroke="#d5a662"/><text x="109" y="155" text-anchor="middle" font-size="11">MAC bypassed</text><text x="109" y="173" text-anchor="middle" font-size="11">buffer result rows</text>
+        <g><rect x="211" y="56" width="158" height="170" rx="10" fill="#e8f1ed" stroke="#88ad9c"/><text x="290" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#2f5443">Sub-array 1</text><rect x="231" y="107" width="118" height="39" rx="6" fill="#fff" stroke="#88ad9c"/><text x="290" y="131" text-anchor="middle" font-size="11">SRAM bit-slice</text><rect x="231" y="162" width="118" height="44" rx="6" fill="#dff0f0" stroke="#2e7d82"/><text x="290" y="188" text-anchor="middle" font-size="12">MAC 1</text></g>
+        <g><rect x="392" y="56" width="158" height="170" rx="10" fill="#e8f1ed" stroke="#88ad9c"/><text x="471" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#2f5443">Sub-array 2</text><rect x="412" y="107" width="118" height="39" rx="6" fill="#fff" stroke="#88ad9c"/><text x="471" y="131" text-anchor="middle" font-size="11">SRAM bit-slice</text><rect x="412" y="162" width="118" height="44" rx="6" fill="#dff0f0" stroke="#2e7d82"/><text x="471" y="188" text-anchor="middle" font-size="12">MAC 2</text></g>
+        <g><rect x="573" y="56" width="158" height="170" rx="10" fill="#e8f1ed" stroke="#88ad9c"/><text x="652" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#2f5443">Sub-array 3</text><rect x="593" y="107" width="118" height="39" rx="6" fill="#fff" stroke="#88ad9c"/><text x="652" y="131" text-anchor="middle" font-size="11">SRAM bit-slice</text><rect x="593" y="162" width="118" height="44" rx="6" fill="#dff0f0" stroke="#2e7d82"/><text x="652" y="188" text-anchor="middle" font-size="12">MAC 3</text></g>
+        <rect x="765" y="62" width="126" height="60" rx="8" fill="#e9e4f2" stroke="#67568c"/><text x="828" y="87" text-anchor="middle" font-size="12">64-bit input</text><text x="828" y="105" text-anchor="middle" font-size="12">register</text><path d="M765 151H735" stroke="#67568c" stroke-width="2" marker-end="url(#mat-arrow)"/><text x="812" y="143" text-anchor="middle" font-size="10" fill="#67568c">bit vector broadcast</text>
+        <path d="M369 183H754M550 183H754M731 183H754" stroke="#2e7d82" stroke-width="2" marker-end="url(#mat-arrow)"/><rect x="765" y="165" width="126" height="50" rx="8" fill="#dff0f0" stroke="#2e7d82"/><text x="828" y="195" text-anchor="middle" font-size="12">Adder + output reg.</text>
+        <path d="M765 215V255H109" fill="none" stroke="#b57c2e" stroke-width="2" marker-end="url(#mat-arrow)"/><text x="429" y="250" text-anchor="middle" font-size="11" fill="#825314">32-bit partial sums written back into sub-array 0</text>
+        <rect x="211" y="270" width="340" height="34" rx="7" fill="#e9e4f2" stroke="#67568c"/><text x="381" y="292" text-anchor="middle" font-size="12">FSM sequences rows, cycles, buffering, and valid/write signals</text>
+      </svg>
+      <p>The MAC unit contains 64 AND gates, a population-count unit, a barrel left shifter, and a two’s-complement conversion path for signed values. Each active MAC combines a binary vector read from its SRAM sub-array with a 64-bit vector from the input register. The outputs are reduced by an adder; 32-bit results are collected in a 64-bit output register and written into the sub-array whose MAC is disabled.</p>
+      <p>Figure 10 follows that sequence cycle by cycle: read a row from the enabled sub-arrays; SRAM data becomes available in the next cycle; the MAC lanes calculate in parallel; the adder reduces their results; two 32-bit values fill the output register; then a valid signal writes the row to the partial-sum sub-array.</p>
+      <div class="guide-note"><strong>Why at most three MACs per Mat-CU?</strong> The fourth sub-array is needed as a local buffer for partial sums. The design trades one compute lane for result storage. With zero enabled MACs, the Mat acts as a Mat-SB.</div>
+      <h3>How one matrix tile is mapped (Fig. 12)</h3>
+      <ol><li>Split an <span class="eq">L</span> tile into bit slices with <code>p2s(t=false)</code> and place them in a Mat-SB.</li><li>Split and transpose an <span class="eq">R</span> tile with <code>p2s(t=true)</code>; put its bit slices in Mat-CU sub-arrays with enabled MACs.</li><li>Fetch the relevant <span class="eq">L</span> vector into the Mat-CU input registers and perform bit-serial products.</li><li>Accumulate the partial sums with <code>acc</code>; store completed output tiles as needed.</li></ol>
+      <p>For a 4-bit <span class="eq">R</span> tile with two MAC lanes per Mat-CU, the tile needs two Mat-CUs grouped as a logical cluster. The Mats remain independently controlled; “cluster” is a software mapping term.</p>
+      <details class="guide-detail"><summary>Eq. 4: why tile dimensions are limited</summary><p>A sub-array has 512 wordlines and 64 bitlines. The <span class="eq">L</span> tile uses 64 columns to align with the 64-bit input path; the <span class="eq">R</span> tile can have at most 512 columns. Partial-sum storage also limits how many output rows can be retained:</p><div class="equation" data-spoken="The tile-size bound estimates how many output rows fit in the partial-sum buffer. Capacity grows with available buffer sub-arrays and bitlines, and shrinks as each result uses more bits. The paper’s example fits two thousand and forty-eight thirty-two-bit partial sums in two such buffers.">N<sub>L,row</sub> = N<sub>Buf</sub> × N<sub>wl</sub> × N<sub>bl</sub> / P<sub>bitWidth</sub> × 1/N<sub>wl</sub></div><p>Thus the tile-row capacity increases with the number of disabled-MAC buffer sub-arrays and the number of bitlines, and decreases when each partial result uses more bits. The authors give the example that two 512×64 partial-sum buffers hold 2,048 32-bit values.</p></details>
+      <h3>Scheduling: keep inputs/weights or outputs stationary?</h3>
+      <div class="mini-controls" aria-label="Compare the two paper dataflows"><button type="button" data-flow="iws" aria-pressed="true">Input/Weight Stationary (I/WS)</button><button type="button" data-flow="os" aria-pressed="false">Output Stationary (OS)</button></div>
+      <div class="visual-state" id="flow-display" aria-live="polite"><strong>I/WS:</strong> keep an <span class="eq">R</span> tile in Mat-CU and reuse it while different <span class="eq">L</span> tiles arrive. This avoids repeatedly loading that <span class="eq">R</span> tile; output partial sums may be fetched/written more often.</div>
+      <p>The paper compares area and energy efficiency across INT8, INT4, and INT2. I/WS is generally better for higher precision because stationary <span class="eq">R</span> saves re-fetches. At lower precision, fewer Mats are needed per compute cluster, leaving more Mat-SBs for buffering; OS then becomes more energy efficient because it keeps each partial output <span class="eq">P</span> in place until all input/weight tiles have contributed. Their conclusion is a trend: I/WS suits high-bit workloads; OS suits low-bit workloads, especially larger matrices.</p>
+      <p>Figures 13–14 draw the two loop schedules. In I/WS, each cluster loads an <span class="eq">R</span> tile once and reuses it while matching <span class="eq">L</span> tiles are processed; previously buffered <span class="eq">L</span> tiles can be reused by another cluster. In OS, each cluster retains a <span class="eq">P</span> partial-sum tile locally and accumulates across the reduction dimension before storing the completed output.</p>
+    </section>
+
+    <section class="guide-panel" id="guide-evaluation" role="tabpanel" aria-labelledby="guide-tab-evaluation" hidden>
+      <div class="guide-label">Section 7 · Evaluation</div>
+      <h2>What did they build, measure, and find?</h2>
+      <h3>7.1 Experimental setup</h3>
+      <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>System</th><th>Processor and LLC setup</th><th>Why included</th></tr></thead><tbody><tr><td>Rocket</td><td>In-order; 16 KB L1; 512 KB, 8-way, four-bank L2; ways 1–7 PIC-capable</td><td>Smaller RISC-V baseline</td></tr><tr><td>BOOM-S</td><td>1-wide out-of-order; 16 KB L1; 1 MB, 16-way, four-bank L2; ways 1–15 PIC-capable</td><td>Main comparison configuration</td></tr><tr><td>BOOM-L</td><td>4-wide out-of-order; 32 KB L1; 2 MB, 16-way, four-bank L2; ways 1–15 PIC-capable</td><td>Test different core/cache scale</td></tr></tbody></table></div>
+      <p>They test matrix multiplication at operator level using square sizes from 128 to 2,048 and INT2/INT4/INT8 precision. Model-level tests include CNNs and Transformers: VGG16, ResNet-50, MobileNetV2, DeiT/ViT, and BERT. They also run SPEC CPU2017 workloads to test processor/PIC coexistence.</p>
+      <h4>Models and quantized accuracy (Tables 2–3)</h4>
+      <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Model</th><th>Parameters</th><th>Activations</th><th>Maximum BSMM shape M×K×N</th></tr></thead><tbody><tr><td>MobileNetV2</td><td>3.5M</td><td>1.0M</td><td>1290×320×49</td></tr><tr><td>ResNet-50</td><td>25.6M</td><td>9.3M</td><td>64×147×12544</td></tr><tr><td>BERT</td><td>110M</td><td>10.7M</td><td>128×768×3072</td></tr><tr><td>DeiT-Tiny</td><td>5.7M</td><td>4.1M</td><td>198×192×768</td></tr></tbody></table></div>
+      <details class="guide-detail"><summary>Open the paper’s Table 3 accuracy values</summary><div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Model</th><th>Full precision</th><th>Integer 4b</th><th>Integer 6b</th><th>Integer 8b</th><th>FP quantizer 4b</th><th>Mixed precision</th><th>FP quantizer 8b</th></tr></thead><tbody>
+        <tr><td>MobileNetV2</td><td>71.87%</td><td>55.78%</td><td>69.32%</td><td>71.39%</td><td>67.68%</td><td>69.25%</td><td>70.60%</td></tr><tr><td>ResNet-50</td><td>80.86%</td><td>45.49%</td><td>76.89%</td><td>78.22%</td><td>74.24%†</td><td>74.45%†</td><td>77.58%†</td></tr><tr><td>DeiT-Tiny</td><td>72.21%</td><td>—</td><td>65.36%</td><td>72.24%</td><td>71.70%</td><td>71.70%</td><td>72.4%</td></tr><tr><td>BERT-base</td><td>84.94%</td><td>—</td><td>—</td><td>87.5%</td><td>—</td><td>83.16%</td><td>84.83%</td></tr>
+      </tbody></table></div><p class="caption">The paper defines “M-Prec.” as mixed precision. † marks accuracy values cited from HAWQ. A dash means no value is listed in the table.</p></details>
+      <h3>How the evaluation was performed</h3>
+      <ul><li><strong>ASIC PPA and power:</strong> PolymorPIC RTL is written in Chisel; Design Compiler synthesizes it for TSMC 28 nm; Innovus performs place and route; SRAM arrays are memory-compiler generated at 64-bit I/O width and 512-wordline depth. PrimeTime PX estimates on-chip power with gate-level annotation; a Micron DDR4 calculator estimates DRAM power.</li><li><strong>System validation:</strong> FPGA deployment on Xilinx ZCU102, with Linux kernel 6.9.12; cache memory is implemented using FPGA BRAM. C++ neural-network code is compiled and offloaded.</li><li><strong>Performance model:</strong> a cycle-level simulator uses latency measured on FPGA and power parameters from ASIC synthesis.</li></ul>
+      <div class="guide-caution"><strong>Important scope distinction:</strong> the FPGA demonstrates end-to-end functionality with Linux; the reported ASIC area/energy comes from synthesis, place-and-route, and power estimation. These are different kinds of evidence.</div>
+      <h3>Headline outcomes and how to interpret them</h3>
+      <div class="bar-chart"><div class="bar-row"><span>Area overhead · BOOM-S + 1 MB LLC</span><div class="bar-track"><div class="bar" style="width:11.5%"></div></div><strong>11.5%</strong></div><div class="bar-row"><span>Model-level area efficiency vs Duality Cache</span><div class="bar-track"><div class="bar alt" style="width:82%"></div></div><strong>1.64×</strong></div><div class="bar-row"><span>Model-level energy efficiency vs Duality Cache</span><div class="bar-track"><div class="bar" style="width:90%"></div></div><strong>1.79×</strong></div><div class="bar-row"><span>Processor + Gemmini area efficiency</span><div class="bar-track"><div class="bar alt" style="width:78%"></div></div><strong>3.76×</strong></div><div class="bar-row"><span>Processor + Gemmini energy efficiency</span><div class="bar-track"><div class="bar" style="width:81%"></div></div><strong>3.9×</strong></div></div>
+      <p class="caption">The bars are visual comparisons of the stated ratios, not one common measurement scale. The 11.5% is area overhead; the other values are efficiency ratios against different comparison systems.</p>
+      <ul><li><strong>Against CPU-only:</strong> abstract reports an average 1,543.8× improvement in TOPS/W across evaluated neural networks, while adding 11.5% area to the 1 MB BOOM-S setup.</li><li><strong>Against Gemmini system:</strong> the abstract reports 3.76× area efficiency and 3.9× energy efficiency. In model-level comparisons against Duality Cache, the paper reports 1.64× area and 1.79× energy efficiency (geometric mean).</li><li><strong>Operator-level efficiency:</strong> the authors report PolymorPIC has the highest area efficiency among the compared designs. BBS has the best absolute throughput, but uses about 20× PolymorPIC’s area; some designs perform more matrix multiplications per second.</li><li><strong>Energy:</strong> PIC designs reduce some data movement. Within PolymorPIC’s add-on energy, MAC units are the largest share at 71.4%.</li></ul>
+      <details class="guide-detail"><summary>Open the area totals from Table 4</summary><div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Design category</th><th>Example</th><th>Total area reported</th><th>Area overhead reported</th></tr></thead><tbody><tr><td>Processor + NPU</td><td>Gemmini8 / Gemmini16</td><td>0.84 / 1.59 mm²</td><td>28.8% / 54.7%</td></tr><tr><td>NPU-only</td><td>ANT / BBS</td><td>4.3 / 6.8 mm²</td><td>—</td></tr><tr><td>Processor + PIC</td><td>MAICC</td><td>2.4 mm²</td><td>44.0%</td></tr><tr><td>Processor + PIC</td><td>Duality Cache</td><td>0.45 mm²</td><td>15.5%</td></tr><tr><td>Processor + PIC</td><td>PolymorPIC</td><td>0.33 mm² add-on; 3.238 mm² total BOOM-S system</td><td>11.5%</td></tr></tbody></table></div><p class="caption">Table 4 compares the designs under the paper’s stated configurations. The authors constrain on-chip storage for the NPU/PIC comparisons; do not treat these numbers as universal chip-area rankings.</p></details>
+      <h3>Other result figures</h3>
+      <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Figure</th><th>Measure</th><th>Paper’s result / interpretation</th></tr></thead><tbody>
+        <tr><td>15–16</td><td>Operator-level area/energy efficiency; matrix multiplications per second</td><td>PolymorPIC leads in efficiency; peak throughput is not always the best. BBS is the highest absolute-throughput design but much larger.</td></tr>
+        <tr><td>17</td><td>I/WS vs OS across INT8/4/2 and three systems</td><td>I/WS tends to fit higher precision; OS becomes more energy efficient at lower precision and larger sizes.</td></tr>
+        <tr><td>18</td><td>Model-level area and energy efficiency with energy breakdown</td><td>Shows the model-level comparison and on-chip/off-chip/compute contributions; PIC shifts a greater share toward compute.</td></tr>
+        <tr><td>19</td><td>Host processor utilization during BSMM scheduling</td><td>Scheduling occupies about 17% of host-core time on average; utilization is highest during setup, then the core mainly dispatches and waits.</td></tr>
+        <tr><td>20</td><td>Naive cache flush vs DCF latency</td><td>DCF geometric-mean speedup: 280× for 1 GB and 1,013× for 4 GB main-memory cases.</td></tr>
+        <tr><td>21</td><td>Mode-switch allocation overhead and DCF area</td><td>Allocation latency is 0.1%–5.1% of end-to-end inference; Switch Controller is 5.3% of Cache Controller area.</td></tr>
+        <tr><td>22</td><td>Run SPEC CPU2017 while PIC computes</td><td>Parallel execution gives 17.2% geometric-mean latency reduction over sequential execution in the tested setup.</td></tr>
+        <tr><td>23</td><td>Normal LLC access overhead after adding logic</td><td>For 1 MB LLC, average read/write energy overhead is 1.9%; latency overhead is 0.26%.</td></tr>
+        <tr><td>24 / Table 4</td><td>Area and add-on energy breakdown</td><td>334K μm² PolymorPIC add-on; MACs 148K μm², controller 74K, scheduler 26K, DPMs 85K, others ≤1K.</td></tr>
+      </tbody></table></div>
+      <div class="guide-note"><strong>Reader’s interpretation:</strong> PolymorPIC’s main case is efficient use of area/energy through reuse and data locality. It does not win every throughput comparison. Results depend on the evaluated models, precisions, hardware configurations, and chosen baselines.</div>
+    </section>
+
+    <section class="guide-panel" id="guide-related" role="tabpanel" aria-labelledby="guide-tab-related" hidden>
+      <div class="guide-label">Sections 8–9 · Related Work and Conclusion</div>
+      <h2>Where the paper sits in the research landscape</h2>
+      <p>Section 8 groups earlier accelerators by where they compute and how they move data. This helps explain which ideas PolymorPIC adopts and what system gap it targets.</p>
+      <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Related-work family</th><th>Examples named in the paper</th><th>Relation to PolymorPIC</th></tr></thead><tbody>
+        <tr><td>ASIC neural accelerators / systolic arrays</td><td>Eyeriss, Gemmini</td><td>Use dedicated processing elements and buffers with dataflows for reuse.</td></tr>
+        <tr><td>Bit-serial neural computation</td><td>Stripes, BISMO, Bit-Fusion, Bit-Pragmatic, Bit-Tactical</td><td>Motivates computation that scales with operand precision and supports mixed precision.</td></tr>
+        <tr><td>Bit-level sparsity accelerators</td><td>ANT, BBS</td><td>Compress or skip bit-level work with specialized formats and hardware.</td></tr>
+        <tr><td>SRAM processing / processing-in-cache</td><td>Neural Cache, Duality Cache, PIMSAB, BFree, MAICC</td><td>Moves computation toward SRAM; PolymorPIC emphasizes standard SRAM arrays, configurable roles, and system-level cache coherence.</td></tr>
+      </tbody></table></div>
+      <p>The authors’ distinction is the combination: memory-compiler SRAM arrays plus configurable cache/buffer/compute roles, cache-safe allocation and release, a software API, and a RISC-V system demonstrated with an OS. Many underlying ideas—bit-serial arithmetic, matrix tiling, and data reuse—are established; the paper contributes a particular hardware/software integration of them.</p>
+      <h3>Conclusion, stated plainly</h3>
+      <p>The paper shows one way for a processor’s LLC SRAM to serve ordinary caching when available and neural-network matrix work when assigned to PIC. Making that practical required more than adding arithmetic logic: it required ways to allocate the cache, prevent CPU replacement conflicts, move and arrange data, schedule matrix tiles, expose commands to software, and validate the whole system.</p>
+      <div class="guide-note"><strong>The authors’ design principle:</strong> in a conventional processor system, memory should first serve storage and buffering, then also support computation when useful. The cache can change roles, but the system has to preserve ordinary processor operation around that use.</div>
+      <details class="guide-detail"><summary>Limits and discussion points for a presentation</summary><ul><li>The efficiency headline against a CPU-only system is not the same as a comparison against a dedicated accelerator; discuss the Gemmini and prior-PIC comparisons separately.</li><li>Area/energy efficiency and raw throughput are different metrics. The paper reports PolymorPIC’s compactness advantage and also notes that other designs can have higher absolute throughput.</li><li>ASIC area/power numbers are synthesis/estimation results; FPGA/Linux is the system functionality demonstration.</li><li>The tested system is an FPGA-validated RISC-V design and specified benchmarks. Do not generalize these results to all processors, all neural networks, or LLM-serving workloads without additional evidence.</li></ul></details>
+    </section>
+
+    <section class="guide-panel" id="guide-glossary" role="tabpanel" aria-labelledby="guide-tab-glossary" hidden>
+      <div class="guide-label">Reading aid · Terms and notation</div>
+      <h2>Terms the paper depends on</h2>
+      <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Term</th><th>Meaning here</th></tr></thead><tbody>
+        <tr><td>AIoT</td><td>Artificial intelligence on edge or Internet-of-Things devices, where area, energy, and latency are constrained.</td></tr><tr><td>DSA / NPU</td><td>Domain-specific accelerator / neural processing unit: specialized hardware designed for neural-network operations.</td></tr><tr><td>LLC</td><td>Last-level cache, the final and typically largest on-chip cache before main memory.</td></tr><tr><td>SRAM</td><td>Fast on-chip memory used for caches and buffers.</td></tr><tr><td>PIC</td><td>Processing-in-cache: doing computation using hardware integrated with cache storage arrays.</td></tr><tr><td>HMA</td><td>Homogeneous memory array: PolymorPIC’s SRAM-array structure whose Mats can be configured as cache, buffer, or compute resources.</td></tr><tr><td>Mat-CU / Mat-SB</td><td>A Mat configured as a compute unit / a Mat configured as a shared buffer.</td></tr><tr><td>BSMM</td><td>Bit-serial matrix multiplication: matrix multiplication decomposed into binary bit-plane operations and shifted partial sums.</td></tr><tr><td>Bit-plane</td><td>The set of bits at one binary position across a matrix; e.g., the 2s-place bits of every matrix entry.</td></tr><tr><td>MAC</td><td>Multiply-accumulate unit; here it performs bit-vector AND/popcount work and contributes partial sums.</td></tr><tr><td>Quantization</td><td>Representing neural-network values with lower-precision numbers to reduce storage and computation.</td></tr><tr><td>Tiling</td><td>Breaking large matrices into smaller blocks that fit the hardware’s local storage and compute capacity.</td></tr><tr><td>Dataflow</td><td>The order values are loaded/reused/stored during matrix computation.</td></tr><tr><td>I/WS</td><td>Input/weight stationary: keep a weight/input tile in compute Mats and reuse it across multiple calculations.</td></tr><tr><td>OS</td><td>Output stationary: keep an output partial sum in local storage until all contributing products are accumulated.</td></tr><tr><td>MESI</td><td>Modified, Exclusive, Shared, Invalid cache-coherence states used by the cache controller.</td></tr><tr><td>DCF</td><td>Direct cache flush: target cache entries through way/set information rather than searching an address space.</td></tr><tr><td>PAI</td><td>PIC array isolation: directory flags prevent PIC-assigned ways from being selected for normal cache replacement.</td></tr><tr><td>RoCC</td><td>RISC-V custom co-processor interface used to receive custom instructions.</td></tr><tr><td>MMIO</td><td>Memory-mapped I/O: a bus-addressed interface used to send commands to the PIC-LLC.</td></tr><tr><td>DMA</td><td>Direct memory access: hardware transfers data without the CPU copying every word itself.</td></tr><tr><td>P2S</td><td>Parallel-to-serial preprocessing that forms the bit slices needed by bit-serial calculation.</td></tr><tr><td>im2col</td><td>Rearranges convolution windows into a matrix form that can use matrix multiplication.</td></tr><tr><td>PTW</td><td>Page-table walker, which translates virtual memory addresses to physical addresses.</td></tr><tr><td>FPGA / ASIC</td><td>Reconfigurable validation hardware / a custom integrated circuit design flow.</td></tr><tr><td>GOPS/mm²</td><td>Billions of operations per second per square millimeter; area efficiency.</td></tr><tr><td>GOPS/W or TOPS/W</td><td>Operations per second per watt; energy efficiency. GOPS and TOPS differ by a factor of 1,000.</td></tr><tr><td>Geometric mean</td><td>A way to average ratios across multiple benchmarks; it gives a combined multiplicative comparison.</td></tr>
+      </tbody></table></div>
+      <h3>Symbols in the equations</h3>
+      <p><span class="eq">L</span>: left/input matrix; <span class="eq">R</span>: right/weight matrix; <span class="eq">P</span>: output matrix. <span class="eq">m,k,n</span>: matrix dimensions. <span class="eq">L[r]</span>, <span class="eq">R[s]</span>: bit planes at bit positions <span class="eq">r,s</span>. <span class="eq">M,K,N</span>: workload dimensions used in evaluation tables. <span class="eq">Nwl</span>, <span class="eq">Nbl</span>: SRAM wordline and bitline counts. <span class="eq">NBuf</span>: number of local sub-arrays used to buffer partial sums. <span class="eq">PbitWidth</span>: precision of a partial output.</p>
+      <p class="guide-note">The paper has no separate appendix. Its equations are in Sections 2 and 6; the full numbered bibliography occupies the final pages. This guide groups the references by the research area they support rather than reproducing the reference list.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  const DURATION = 70.0;
+  let currentTime = 0;
+  let isPlaying = false;
+  let lastFrameTs = null;
+  let lastSpokenScene = -1;
+
+  const SCENES = [
+    {
+      id: 1, start: 0, end: 12,
+      title: "Scene 1 of 5 — The usual setup",
+      c1: "Normally, a chip keeps data in its on-chip SRAM cache and sends it to a separate accelerator.",
+      c2: "Software sends commands, while moving data spends time and energy.",
+      vo: "Normally, a chip keeps data in its on-chip SRAM cache and sends it to a separate accelerator. Software sends commands, while moving data spends time and energy."
+    },
+    {
+      id: 2, start: 12, end: 25,
+      title: "Scene 2 of 5 — PolymorPIC’s reuse idea",
+      c1: "PolymorPIC zooms into that cache’s SRAM arrays. A control block switches part of it to PIC mode.",
+      c2: "Original SRAM cells never compute alone—new hardware is added.",
+      vo: "PolymorPIC zooms into that cache's SRAM arrays. A control block switches part of the cache to processing in cache mode. Original SRAM cells never compute alone. New hardware is added."
+    },
+    {
+      id: 3, start: 25, end: 40,
+      title: "Scene 3 of 5 — The added hardware",
+      c1: "Beneath the SRAM arrays sits added arithmetic hardware: a bit-serial processing engine.",
+      c2: "A separate control unit takes a CPU command, selects the PIC portion, and directs the engine.",
+      vo: "Beneath the SRAM arrays sits added arithmetic hardware: a bit-serial processing engine. A separate control unit takes a CPU command, selects the PIC portion, and directs the engine to compute."
+    },
+    {
+      id: 4, start: 40, end: 58,
+      title: "Scene 4 of 5 — A tiny calculation",
+      c1: "Compute (2 × 4) + (3 × 5). The values stay in the PIC SRAM while their bits step into the engine",
+      c2: "over multiple cycles, accumulating partial results to 23.",
+      vo: "Watch it compute two times four plus three times five. The numbers stay in the PIC SRAM while their bits step into the nearby engine over several cycles, accumulating partial results to twenty three."
+    },
+    {
+      id: 5, start: 58, end: 70,
+      title: "Scene 5 of 5 — Result and trade-off",
+      c1: "The result, 23, is ready for the next neural-network operation.",
+      c2: "Trade-off: SRAM assigned to PIC is temporarily unavailable for ordinary CPU caching.",
+      vo: "The result, twenty three, is ready for the next layer. Note the trade off: SRAM assigned to PIC is temporarily unavailable for ordinary CPU caching."
+    }
+  ];
+
+  const el = (id) => document.getElementById(id);
+  const btnPlay = el("btn-play");
+  const btnRestart = el("btn-restart");
+  const scrubber = el("scrubber");
+  const timeReadout = el("time-readout");
+  const headerClock = el("header-clock");
+  const chkVoice = el("chk-voice");
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function lerp(a, b, t) { return a + (b - a) * clamp01(t); }
+
+  function formatTime(sec) {
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function speakScene(scene) {
+    if (!chkVoice.checked || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(scene.vo);
+    u.rate = 0.92;
+    u.pitch = 0.98;
+    window.speechSynthesis.speak(u);
+  }
+
+  function getSceneIndex(t) {
+    for (let i = 0; i < SCENES.length; i++) {
+      if (t >= SCENES[i].start && t < SCENES[i].end) return i;
+    }
+    return SCENES.length - 1;
+  }
+
+  function render(t) {
+    const timeStr = `${formatTime(t)} / 01:10`;
+    timeReadout.textContent = timeStr;
+    headerClock.textContent = timeStr;
+    scrubber.value = t;
+
+    const sIdx = getSceneIndex(t);
+    const scene = SCENES[sIdx];
+    el("scene-title").textContent = scene.title;
+    el("caption-line1").textContent = scene.c1;
+    el("caption-line2").textContent = scene.c2;
+
+    if (isPlaying && sIdx !== lastSpokenScene) {
+      lastSpokenScene = sIdx;
+      speakScene(scene);
+    }
+
+    // Group visibility
+    const g1 = el("g-scene1");
+    const g2 = el("g-scene2");
+    const g345 = el("g-scene345");
+
+    if (t < 12) {
+      g1.setAttribute("opacity", t > 11 ? clamp01(12 - t) : 1);
+      g2.setAttribute("opacity", t > 11 ? clamp01(t - 11) : 0);
+      g345.setAttribute("opacity", 0);
+    } else if (t < 25) {
+      g1.setAttribute("opacity", 0);
+      g2.setAttribute("opacity", t > 24 ? clamp01(25 - t) : 1);
+      g345.setAttribute("opacity", t > 24 ? clamp01(t - 24) : 0);
+    } else {
+      g1.setAttribute("opacity", 0);
+      g2.setAttribute("opacity", 0);
+      g345.setAttribute("opacity", 1);
+    }
+
+    // ---- SCENE 1 ANIMATION (0 - 12s) ----
+    if (t < 12.5) {
+      const pktOut = el("s1-pkt-out");
+      const pktBack = el("s1-pkt-back");
+      const accelTxt = el("s1-accel-status");
+      const costBadge = el("s1-cost-badge");
+      const costText = el("s1-cost-text");
+
+      if (t >= 2 && t < 5.5) {
+        const p = (t - 2) / 3.5;
+        pktOut.setAttribute("opacity", 1);
+        pktOut.setAttribute("transform", `translate(${lerp(0, 115, p)}, 0)`);
+        accelTxt.textContent = "Receiving data...";
+      } else {
+        pktOut.setAttribute("opacity", 0);
+      }
+
+      if (t >= 5.5 && t < 8) {
+        accelTxt.textContent = "Computing in accelerator...";
+      } else if (t >= 8) {
+        accelTxt.textContent = "Result sent back";
+      } else if (t < 2) {
+        accelTxt.textContent = "Specialized hardware";
+      }
+
+      if (t >= 8 && t < 11.5) {
+        const p = (t - 8) / 3.5;
+        pktBack.setAttribute("opacity", 1);
+        pktBack.setAttribute("transform", `translate(${lerp(0, -110, p)}, 0)`);
+      } else {
+        pktBack.setAttribute("opacity", 0);
+      }
+
+      const costOp = t >= 3.2 ? clamp01((t - 3.2) / 1.0) : 0;
+      costBadge.setAttribute("opacity", costOp);
+      costText.setAttribute("opacity", costOp);
+    }
+
+    // ---- SCENE 2 ANIMATION (12 - 25s) ----
+    if (t >= 11 && t < 25.5) {
+      const switched = t >= 16;
+      const picBox = el("s2-pic-box");
+      const picTitle = el("s2-pic-title");
+      const ctrlSub = el("s2-ctrl-sub");
+      const arr1 = el("s2-arr1");
+      const arr2 = el("s2-arr2");
+
+      if (switched) {
+        picBox.setAttribute("fill", "#F6ECD9");
+        picBox.setAttribute("stroke", "#B57C2E");
+        picTitle.setAttribute("fill", "#7C5114");
+        picTitle.textContent = "Portion 2: Assigned to Processing-in-Cache (PIC)";
+        ctrlSub.textContent = "Switched to PIC mode";
+        arr1.setAttribute("stroke", "#D5A662");
+        arr2.setAttribute("stroke", "#D5A662");
+      } else {
+        picBox.setAttribute("fill", "#E5ECE9");
+        picBox.setAttribute("stroke", "#4E7A66");
+        picTitle.setAttribute("fill", "#2F5443");
+        picTitle.textContent = "Portion 2: Assignable Cache SRAM";
+        ctrlSub.textContent = "Preparing to switch right portion to PIC mode...";
+        arr1.setAttribute("stroke", "#88AD9C");
+        arr2.setAttribute("stroke", "#88AD9C");
+      }
+
+      el("s2-clarify").setAttribute("opacity", t >= 18.5 ? clamp01((t - 18.5) / 1.2) : 0);
+    }
+
+    // ---- SCENE 3, 4, 5 ANIMATION (25 - 70s) ----
+    if (t >= 24) {
+      // Scene 3 reveal
+      const engOp = t >= 26 ? clamp01((t - 26) / 1.4) : 0;
+      el("s3-engine-group").setAttribute("opacity", engOp);
+
+      const inS3 = t < 40;
+      const inS4 = t >= 40 && t < 58;
+      const inS5 = t >= 58;
+
+      el("s3-pic-cells").setAttribute("opacity", inS3 ? 1 : 0);
+      el("s4-pic-data").setAttribute("opacity", inS4 ? 1 : 0);
+      el("s4-step-panel").setAttribute("opacity", inS4 ? 1 : 0);
+      el("s5-pic-result").setAttribute("opacity", inS5 ? 1 : 0);
+      el("s5-tradeoff-cpu").setAttribute("opacity", inS5 ? 1 : 0);
+
+      // Summary overlay fades in at 62.5s
+      el("s5-summary").setAttribute("opacity", t >= 62.5 ? clamp01((t - 62.5) / 1.2) : 0);
+
+      // Dim normal CPU caching slightly during Scene 4 computation focus
+      el("s3-norm-box").setAttribute("opacity", inS4 ? 0.55 : 1);
+
+      const calcText = el("engine-calc-text");
+      const bitPulses = el("s4-bit-pulses");
+
+      if (inS3) {
+        calcText.textContent = "Ready for bit-serial computation";
+        bitPulses.setAttribute("opacity", 0);
+      } else if (inS4) {
+        // 4 bit-serial steps between t=42 and t=56 (3.5s per step)
+        const steps = [
+          { b: 0, x1: "0", x2: "1", mult: "×1", add: 3,  acc: 3,  label: "Step 1 of 4: Bit 0 (×1) → +(2·0 + 3·1)×1 = +3" },
+          { b: 1, x1: "0", x2: "0", mult: "×2", add: 0,  acc: 3,  label: "Step 2 of 4: Bit 1 (×2) → +(2·0 + 3·0)×2 = +0" },
+          { b: 2, x1: "1", x2: "1", mult: "×4", add: 20, acc: 23, label: "Step 3 of 4: Bit 2 (×4) → +(2·1 + 3·1)×4 = +20" },
+          { b: 3, x1: "0", x2: "0", mult: "×8", add: 0,  acc: 23, label: "Step 4 of 4: Bit 3 (×8) → +(2·0 + 3·0)×8 = +0" }
+        ];
+
+        // Reset bit colors
+        for (let b = 0; b < 4; b++) {
+          el(`x1-b${b}`).setAttribute("fill", "#825314");
+          el(`x2-b${b}`).setAttribute("fill", "#825314");
+        }
+
+        if (t < 42) {
+          el("s4-step-detail").textContent = "Target: (2 × 4) + (3 × 5)";
+          el("s4-accum").textContent = "Partial Result = 0";
+          calcText.textContent = "(2 × 4) + (3 × 5) — reading LSB first";
+          bitPulses.setAttribute("opacity", 0);
+        } else if (t < 56) {
+          const stepIdx = Math.min(3, Math.floor((t - 42) / 3.5));
+          const stepProg = ((t - 42) % 3.5) / 3.5;
+          const st = steps[stepIdx];
+
+          el(`x1-b${st.b}`).setAttribute("fill", "#2E7D82");
+          el(`x2-b${st.b}`).setAttribute("fill", "#2E7D82");
+
+          el("s4-step-detail").textContent = st.label;
+          const shownAcc = stepProg > 0.55 ? st.acc : (stepIdx === 0 ? 0 : steps[stepIdx - 1].acc);
+          el("s4-accum").textContent = `Partial Result = ${shownAcc}`;
+          calcText.textContent = `(2 × 4) + (3 × 5)  |  Accumulating: ${shownAcc}`;
+
+          // Animate bits traveling down the short local wires (y=360 -> y=435)
+          const pulseY = lerp(358, 434, clamp01(stepProg / 0.65));
+          bitPulses.setAttribute("opacity", stepProg < 0.75 ? 1 : 0);
+          el("pulse-x1").setAttribute("cy", pulseY);
+          el("pulse-x1-txt").setAttribute("y", pulseY + 4);
+          el("pulse-x1-txt").textContent = st.x1;
+          el("pulse-x2").setAttribute("cy", pulseY);
+          el("pulse-x2-txt").setAttribute("y", pulseY + 4);
+          el("pulse-x2-txt").textContent = st.x2;
+        } else {
+          el("s4-step-detail").textContent = "All 4 bit steps complete";
+          el("s4-accum").textContent = "Final Result = 23";
+          calcText.textContent = "(2 × 4) + (3 × 5) = 23";
+          bitPulses.setAttribute("opacity", 0);
+        }
+      } else if (inS5) {
+        calcText.textContent = "Calculation complete: 23 sent to PIC SRAM";
+        bitPulses.setAttribute("opacity", 0);
+      }
+    }
+  }
+
+  function tick(ts) {
+    if (!isPlaying) return;
+    if (lastFrameTs === null) lastFrameTs = ts;
+    const dt = (ts - lastFrameTs) / 1000;
+    lastFrameTs = ts;
+    currentTime = Math.min(DURATION, currentTime + dt);
+    render(currentTime);
+    if (currentTime >= DURATION) {
+      isPlaying = false;
+      btnPlay.textContent = "Play";
+      lastFrameTs = null;
+      return;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  btnPlay.addEventListener("click", () => {
+    if (currentTime >= DURATION) {
+      currentTime = 0;
+      lastSpokenScene = -1;
+    }
+    isPlaying = !isPlaying;
+    btnPlay.textContent = isPlaying ? "Pause" : "Play";
+    if (isPlaying) {
+      lastFrameTs = null;
+      lastSpokenScene = -1;
+      requestAnimationFrame(tick);
+    } else if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  });
+
+  btnRestart.addEventListener("click", () => {
+    currentTime = 0;
+    lastSpokenScene = -1;
+    lastFrameTs = null;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    render(0);
+    if (!isPlaying) {
+      isPlaying = true;
+      btnPlay.textContent = "Pause";
+      requestAnimationFrame(tick);
+    }
+  });
+
+  scrubber.addEventListener("input", (e) => {
+    currentTime = parseFloat(e.target.value);
+    lastSpokenScene = getSceneIndex(currentTime);
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    render(currentTime);
+  });
+
+  chkVoice.addEventListener("change", () => {
+    if (!chkVoice.checked && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    } else if (chkVoice.checked && isPlaying) {
+      speakScene(SCENES[getSceneIndex(currentTime)]);
+    }
+  });
+
+  render(0);
+})();
+</script>
+<script>
+(function () {
+  const guideTabs = Array.from(document.querySelectorAll('[data-guide-tab]'));
+  const guidePanels = Array.from(document.querySelectorAll('.guide-panel[role="tabpanel"]'));
+  guideTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => {
+      guideTabs.forEach((item) => item.setAttribute('aria-selected', item === tab ? 'true' : 'false'));
+      guidePanels.forEach((panel) => { panel.hidden = panel.id !== tab.dataset.guideTab; });
+      const panel = document.getElementById(tab.dataset.guideTab);
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(event.key)) return;
+      event.preventDefault();
+      const step = ['ArrowDown', 'ArrowRight'].includes(event.key) ? 1 : -1;
+      const next = guideTabs[(index + step + guideTabs.length) % guideTabs.length];
+      next.focus();
+      next.click();
+    });
+  });
+
+  const planeCopy = {
+    original: '<strong>Original matrices</strong><div class="equation" data-spoken="This equation expresses the matrix operation in terms of bit positions and cache tile capacity.">L = [[1, 0], [0, 3]] &nbsp; × &nbsp; R = [[0, 2], [1, 0]] &nbsp; = &nbsp; P = [[0, 2], [3, 0]]</div><p>Each 2-bit value is split into its bit-0 and bit-1 matrix. For example, 3 = 2×1 + 1×1. The partial products of the bit matrices are shifted and added to recover P.</p>',
+    plane0: '<strong>Bit 0 planes · least-significant bits</strong><div class="equation" data-spoken="This equation expresses the matrix operation in terms of bit positions and cache tile capacity.">L[0] = [[1, 0], [0, 1]] &nbsp;&nbsp; R[0] = [[0, 0], [1, 0]]</div><p>Bit 0 contributes with place value 2⁰. Pairing it with another bit plane produces one binary matrix product.</p>',
+    plane1: '<strong>Bit 1 planes · 2s place</strong><div class="equation" data-spoken="This equation expresses the matrix operation in terms of bit positions and cache tile capacity.">L[1] = [[0, 0], [0, 1]] &nbsp;&nbsp; R[1] = [[0, 1], [0, 0]]</div><p>Bit 1 contributes with place value 2¹. Every pair of planes is scaled by 2<sup>r+s</sup>.</p>',
+    sum: '<strong>Shift and add the plane products</strong><div class="equation" data-spoken="This equation expresses the matrix operation in terms of bit positions and cache tile capacity.">P = 2²(L[1]×R[1]) + 2¹(L[1]×R[0]) + 2¹(L[0]×R[1]) + (L[0]×R[0])</div><p>The four partial matrices sum to [[0, 2], [3, 0]]. The hardware uses bitwise AND, population count, shifts, and addition to construct these products.</p>'
+  };
+  document.querySelectorAll('[data-plane]').forEach((button) => button.addEventListener('click', () => {
+    document.querySelectorAll('[data-plane]').forEach((item) => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
+    const target = document.getElementById('bitplane-display');
+    if (target) target.innerHTML = planeCopy[button.dataset.plane];
+  }));
+
+  const flowCopy = {
+    iws: '<strong>I/WS:</strong> keep an <span class="eq">R</span> tile in Mat-CU and reuse it while different <span class="eq">L</span> tiles arrive. This avoids repeatedly loading that <span class="eq">R</span> tile; output partial sums may be fetched/written more often.',
+    os: '<strong>OS:</strong> keep an output tile <span class="eq">P</span> in the Mat-CU partial-sum buffer while matching <span class="eq">L</span> and <span class="eq">R</span> tiles arrive. Write the completed output after its partial products are accumulated; this reuses the output, but may require more frequent weight-tile loading.'
+  };
+  document.querySelectorAll('[data-flow]').forEach((button) => button.addEventListener('click', () => {
+    document.querySelectorAll('[data-flow]').forEach((item) => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
+    const target = document.getElementById('flow-display');
+    if (target) target.innerHTML = flowCopy[button.dataset.flow];
+  }));
+})();
+</script>
+
+<script>
+(function(){
+ const synth=window.speechSynthesis;
+ const buttons={all:document.getElementById('read-all'),one:document.getElementById('read-current'),pause:document.getElementById('pause-audio'),stop:document.getElementById('stop-audio')};
+ const voiceSelect=document.getElementById('voice-choice'),rateSelect=document.getElementById('speed-choice'),status=document.getElementById('audio-status');
+ const tabs=Array.from(document.querySelectorAll('[role="tab"]'));
+ const panels=Array.from(document.querySelectorAll('[role="tabpanel"]'));
+ if(!synth||!('SpeechSynthesisUtterance' in window)){status.textContent='This browser does not provide built-in speech playback.';Object.values(buttons).forEach(b=>b.disabled=true);return}
+ let voices=[],queue=[],runId=0,paused=false,lastShownChapter=-1;
+ function loadVoices(){voices=synth.getVoices();const old=voiceSelect.value;voiceSelect.innerHTML='';const english=voices.filter(v=>/^en([_-]|$)/i.test(v.lang));(english.length?english:voices).forEach((v,i)=>{const o=document.createElement('option');o.value=String(voices.indexOf(v));o.textContent=v.name+' · '+v.lang;voiceSelect.appendChild(o)});if(old&&Number(old)<voices.length)voiceSelect.value=old;if(!voiceSelect.options.length){const o=document.createElement('option');o.textContent='Use browser default';voiceSelect.appendChild(o)}}
+ loadVoices();synth.onvoiceschanged=loadVoices;
+ function getPanelText(panel){
+   const c=panel.cloneNode(true);
+   c.querySelectorAll('.label,.guide-label,.caption,.authors,.source,svg,.visual,.visual-state,.barrow,.scene-pills').forEach(x=>x.remove());
+   c.querySelectorAll('.formula,.equation').forEach(x=>{const t=x.getAttribute('data-spoken')||'This displayed equation describes the calculation discussed in the following explanation.';x.replaceWith(document.createTextNode(' '+t+' '))});
+   c.querySelectorAll('.tablewrap').forEach(box=>{const table=box.querySelector('table');if(!table){box.remove();return}const heads=Array.from(table.querySelectorAll('thead th')).map(x=>x.textContent.trim());if(/^term$/i.test(heads[0]||'')){box.remove();return}const rows=Array.from(table.querySelectorAll('tbody tr')).map(row=>{const cells=Array.from(row.querySelectorAll('td')).map(x=>x.textContent.trim());if(!cells.length)return '';return cells.map((v,i)=>(heads[i]&&i>0?heads[i]+': ':'')+v).join('; ')+'.'}).filter(Boolean);box.replaceWith(document.createTextNode(' Table summary. '+rows.join(' ')))});
+   c.querySelectorAll('pre,code,script,style,button,select,input,summary').forEach(x=>x.remove());
+   let text=(c.innerText||c.textContent||'').replace(/\s+/g,' ').trim();
+   return text;
+ }
+ function splitText(s,max=850){const out=[];while(s.length>max){let cut=Math.max(s.lastIndexOf('. ',max),s.lastIndexOf('? ',max),s.lastIndexOf('! ',max),s.lastIndexOf('; ',max));if(cut<max*.5)cut=s.lastIndexOf(' ',max);if(cut<1)cut=max;out.push(s.slice(0,cut+1).trim());s=s.slice(cut+1).trim()}if(s)out.push(s);return out}
+ function activeIndex(){return Math.max(0,tabs.findIndex(t=>t.getAttribute('aria-selected')==='true'))}
+ function showPanel(i){if(tabs[i]){tabs[i].click();if(panels[i])panels[i].scrollIntoView({behavior:'smooth',block:'start'})}}
+ function usablePanels(){return panels.map((p,i)=>({p,i})).filter(({p})=>!(/glossary/i.test((p.querySelector('h2')||{}).textContent||'')))}
+ function buildQueue(all){
+  let seq=all?usablePanels():[{p:panels[activeIndex()],i:activeIndex()}];
+  return seq.flatMap(({p,i},j)=>{const title=(p.querySelector('h2')||{}).textContent||'Paper discussion';const text=getPanelText(p);return splitText((j===0&&all?'The paper is '+(document.querySelector('.hero h1,h1')||{}).textContent+'. ':'')+title+'. '+text).map((part,k)=>({text:part,chapter:i,chapterOrder:j,part:k,total:seq.length}))})
+ }
+ function playQueue(items,label){synth.cancel();queue=items;runId++;paused=false;lastShownChapter=-1;const id=runId;const pump=()=>{if(id!==runId||paused)return;if(!queue.length){status.textContent='Read-through complete.';return}const item=queue.shift();if(lastShownChapter!==item.chapter){showPanel(item.chapter);lastShownChapter=item.chapter}status.textContent=(label==='all'?'Reading paper · ':'Reading section · ')+(item.chapterOrder+1)+' of '+item.total;const u=new SpeechSynthesisUtterance(item.text);const vi=Number(voiceSelect.value);if(voices[vi])u.voice=voices[vi];u.rate=Number(rateSelect.value)||0.94;u.onend=()=>{if(id===runId&&!paused)setTimeout(pump,120)};u.onerror=e=>{if(id===runId){status.textContent='Speech playback stopped: '+e.error;queue=[]}};synth.speak(u)};pump()}
+ buttons.all.onclick=()=>playQueue(buildQueue(true),'all');
+ buttons.one.onclick=()=>playQueue(buildQueue(false),'one');
+ buttons.pause.onclick=()=>{if(synth.paused){synth.resume();paused=false;buttons.pause.textContent='Pause';status.textContent='Resumed.'}else if(synth.speaking){synth.pause();paused=true;buttons.pause.textContent='Resume';status.textContent='Paused.'}};
+ buttons.stop.onclick=()=>{runId++;queue=[];paused=false;synth.cancel();buttons.pause.textContent='Pause';status.textContent='Playback stopped.'};
+ tabs.forEach((t,i)=>t.addEventListener('click',()=>{if(window.paperScene)window.paperScene(i%(window.paperSceneCount||4))}));
+})();
+</script>
+</body>
+</html>
